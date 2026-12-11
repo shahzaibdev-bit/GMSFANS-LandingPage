@@ -1,26 +1,271 @@
 @import "tailwindcss";
 
+/* ── Design tokens: "Copper and Air" (see DESIGN.md) ───────────────── */
+@theme {
+  --color-ink: #0e1116;
+  --color-graphite: #1b2028;
+  --color-pearl: #f4f1ea;
+  --color-mist: #c9d6df;
+  --color-copper: #c26a3d;
+  --color-copper-light: #e39a6b;
+  --color-text: #edeae3;
+  --color-muted: #8a93a0;
+
+  --font-display: var(--font-clash), "Clash Display Fallback", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.87, 0, 0.13, 1);
+
+  --tracking-display: -0.04em;
+  --leading-display: 0.86;
+
+  --breakpoint-xs: 400px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page-bg: var(--color-ink);
+  --page-fg: var(--color-text);
+  --margin: clamp(20px, 4vw, 64px);
+  --gutter: clamp(16px, 2vw, 32px);
+  --space-section: clamp(120px, 18vh, 240px);
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Base ──────────────────────────────────────────────────────────── */
+html {
+  background: var(--page-bg);
+  color: var(--page-fg);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* transparent so the fixed Pearl morph layer (ThemeMorph) shows between html and content */
+  background: transparent;
+  color: var(--page-fg);
+  font-family: var(--font-sans);
+  font-size: clamp(16px, 0.25vw + 15px, 18px);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color 0s;
+}
+
+::selection {
+  background: var(--color-copper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper-light);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-copper);
+}
+
+/* Scrollbar in palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-graphite) var(--page-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ── Utilities ─────────────────────────────────────────────────────── */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  font-kerning: normal;
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility page-x {
+  padding-inline: var(--margin);
+}
+
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+@utility outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+@utility placeholder-mark {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  letter-spacing: 0;
+  color: var(--color-copper-light);
+  border: 1px dashed color-mix(in oklab, var(--color-copper-light) 70%, transparent);
+  padding: 0 0.35em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+/* Clip-path reveal line used across the site */
+.reveal-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Skeleton shimmer (Graphite + Mist sheen) */
+.skeleton {
+  position: relative;
+  background: var(--color-graphite);
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in oklab, var(--color-mist) 14%, transparent) 50%,
+    transparent 80%
+  );
+  animation: shimmer 1.4s var(--ease-inout) infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* View transitions: shared element + copper wipe defaults */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-expo);
+}
+::view-transition-group(*) {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01s !important;
+  }
+}
+
+/* Hero leader lines: draw in (stroke) then the label wipes in (clip-path). Interruptible:
+   CSS transitions retarget from their current value. */
+.leader-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.6s var(--ease-expo);
+}
+.leader-line[data-on="1"] {
+  stroke-dashoffset: 0;
+}
+.leader-dot {
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-quint);
+}
+.leader-dot[data-on="1"] {
+  opacity: 1;
+}
+.leader-label {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s var(--ease-expo);
+}
+.leader-label[data-on="1"] {
+  clip-path: inset(0 0 0 0);
+  transition-delay: 0.18s;
+}
+
+/* Preloader is skipped on repeat visits in a session (class set before paint). */
+html.preloaded [data-preloader] {
+  display: none;
+}
+
+/* Footer wordmark: copper pours into the letter under the cursor */
+.footer-fill {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.45s var(--ease-expo);
+}
+@media (hover: hover) {
+  .footer-letter:hover .footer-fill {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 0.25s;
+  }
+}
+
+/* Mobile exploded view: numbered markers + legend */
+.leader-num {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-quint);
+}
+.leader-num[data-on="1"] {
+  opacity: 1;
+}
+.leader-legend {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease-expo), transform 0.6s var(--ease-expo);
+}
+[data-exploded="1"] .leader-legend {
+  opacity: 1;
+  transform: none;
 }
