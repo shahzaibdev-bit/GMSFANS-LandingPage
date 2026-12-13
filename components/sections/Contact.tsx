@@ -81,7 +81,7 @@ export function Contact({
           <span id={`${id}-title`} className="sr-only">
             Contact GMS Fans
           </span>
-          <p className="mt-6 max-w-[38ch] text-[17px] text-text/80">
+          <p className="mt-6 max-w-[22rem] text-[17px] text-text/80">
             Buying for your home, or want to stock GMS in your shop? Leave a number and we will call you back.
           </p>
           <ul className="mt-10 space-y-5 text-[16px]">
@@ -107,7 +107,7 @@ export function Contact({
           {state === "sent" ? (
             <div id={`${id}-thanks`} tabIndex={-1} className="thanks flex min-h-[32rem] flex-col justify-center outline-none" role="status">
               <RevealLines as="p" lines={["Thank you.", "We will call you back."]} play className="display text-[clamp(36px,4vw,64px)] leading-[1.02]" />
-              <p className="mt-6 max-w-[40ch] text-text/75">
+              <p className="mt-6 max-w-[23.5rem] text-text/75">
                 Our team in Gujrat usually replies within one working day. For anything urgent, message us on WhatsApp at{" "}
                 <span className="placeholder-mark">{PLACEHOLDER.phone}</span>.
               </p>

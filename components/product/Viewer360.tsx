@@ -64,9 +64,9 @@ export function Viewer360({ product, finish }: { product: Product; finish: Finis
       tabIndex={has3D ? 0 : undefined}
       role={has3D ? "img" : undefined}
       aria-roledescription={has3D ? "360 degree viewer" : undefined}
-      aria-label={`${product.name} in ${f.name}${has3D ? ". Drag or use the arrow keys to turn it." : ""}`}
+      aria-label={has3D ? `${product.name} in ${f.name}. Drag or use the arrow keys to turn it.` : undefined}
     >
-      <FanPlate family={product.family} finish={finish} className="absolute inset-0 h-full w-full" />
+      <FanPlate family={product.family} finish={finish} className="absolute inset-0 h-full w-full" title={has3D ? undefined : `${product.name} in ${f.name}`} />
       {has3D && (
         <>
           {/* the 3D stage covers the plate once the canvas is ready */}

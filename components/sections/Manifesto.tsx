@@ -9,7 +9,7 @@ const TEXT =
 const ACCENT = new Set(["copper", "Gujrat.", "every", "batch"]);
 
 /**
- * 2 · Manifesto. Scroll-linked word fill: each word goes from 18% to full opacity as the reading
+ * 2 · Manifesto. Scroll-linked word fill: each word goes from 42% (still AA for large text) to full opacity as the reading
  * line passes it (opacity only, compositor-friendly). Screen readers get the sentence once,
  * plain; the split words are aria-hidden. Reduced motion: fully filled.
  */
@@ -34,8 +34,9 @@ export function Manifesto() {
         const head = self.progress * (n + 4); // a soft 4-word gradient at the fill front
         for (let i = 0; i < n; i++) {
           const t = Math.max(0, Math.min(1, (head - i) / 4));
-          const o = 0.18 + t * 0.82;
-          list[i].style.opacity = o.toFixed(3);
+          // resting 0.42 keeps unread words ≥3:1 (AA large text); the fill still reads clearly
+          const base = Number(list[i].dataset.base);
+          list[i].style.opacity = (base + t * (1 - base)).toFixed(3);
         }
       },
     });
@@ -57,7 +58,9 @@ export function Manifesto() {
                   if (n) words.current[i] = n;
                 }}
                 className={ACCENT.has(w) ? "text-copper-light" : undefined}
-                style={{ opacity: 0.18 }}
+                // copper-light is darker than Text, so accents rest brighter to stay ≥3:1
+                data-base={ACCENT.has(w) ? 0.66 : 0.42}
+                style={{ opacity: ACCENT.has(w) ? 0.66 : 0.42 }}
               >
                 {w}{" "}
               </span>

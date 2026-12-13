@@ -286,7 +286,7 @@ export function Hero() {
             ))}
           </h1>
           <div data-after-wrap className="mt-8 grid-12 items-end gap-y-6">
-            <p data-after className="col-span-12 max-w-[34ch] text-[17px] leading-snug text-text/85 lg:col-span-4">
+            <p data-after className="col-span-12 max-w-[20rem] text-[17px] leading-snug text-text/85 lg:col-span-4">
               Fans wound, built and tested in-house in Gujrat, Pakistan.
             </p>
             <div data-after className="col-span-12 flex flex-wrap gap-3 lg:col-span-6 lg:col-start-5">

@@ -24,7 +24,7 @@ export function DealerSection({ compact = false }: { compact?: boolean }) {
           <span id="dealers-title" className="sr-only">
             Dealer network
           </span>
-          <p className={`max-w-[40ch] text-[17px] text-text/80 ${compact ? "" : "mt-6"}`}>
+          <p className={`max-w-[23.5rem] text-[17px] text-text/80 ${compact ? "" : "mt-6"}`}>
             GMS fans reach homes through <span className="placeholder-mark">{PLACEHOLDER.dealerCount}</span> dealers across Punjab and Sindh.
           </p>
 

@@ -32,7 +32,7 @@ export function ProductDetail({ slug }: { slug: string }) {
         <div className="col-span-12 lg:col-span-5 lg:pl-6">
           <p className="label text-copper-light">{fam.name}</p>
           <RevealLines as="h1" lines={[product.name]} className="display mt-4 text-[clamp(48px,6vw,96px)]" />
-          <p className="mt-6 max-w-[42ch] text-[17px] text-text/80">{product.description}</p>
+          <p className="mt-6 max-w-[24.5rem] text-[17px] text-text/80">{product.description}</p>
 
           <fieldset className="mt-10">
             <legend className="label mb-4 text-[11px] text-muted">Finish · {FINISHES[finish].name}</legend>

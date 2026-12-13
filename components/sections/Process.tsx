@@ -145,7 +145,7 @@ function ProcessScrub() {
                   play={seen >= i}
                   className="display text-[clamp(44px,7vw,120px)] text-text"
                 />
-                <RevealLines lines={[panel.body]} play={seen >= i} delay={0.15} className="mt-5 max-w-[38ch] text-[17px] text-text/80" />
+                <RevealLines lines={[panel.body]} play={seen >= i} delay={0.15} className="mt-5 max-w-[22rem] text-[17px] text-text/80" />
               </div>
               <div className={`pointer-events-none col-span-2 col-start-11 hidden self-end ${i < 3 ? "lg:block" : ""}`}>
                 <Photo
@@ -254,7 +254,7 @@ function ProcessStatic() {
             <div className="col-span-12 md:col-span-6">
               <p className="tnum display text-[56px] text-copper">{String(i + 1).padStart(2, "0")}</p>
               <h3 className="display mt-2 text-[clamp(40px,6vw,96px)]">{s.title.join(" ")}</h3>
-              <p className="mt-4 max-w-[38ch] text-text/80">{s.body}</p>
+              <p className="mt-4 max-w-[22rem] text-text/80">{s.body}</p>
             </div>
             <div className="col-span-12 md:col-span-4 md:col-start-9">
               <Photo k={s.photo} sizes="(min-width: 768px) 30vw, 100vw" />

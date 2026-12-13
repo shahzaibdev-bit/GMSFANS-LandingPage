@@ -184,7 +184,7 @@ export function Families() {
 
           <div id="fam-panel" role="tabpanel" aria-labelledby={`fam-tab-${fam.id}`} aria-live="polite" className="mt-10 min-h-[11rem]">
             <h3 className="display text-[clamp(32px,3.4vw,52px)]">{fam.name}</h3>
-            <p className="mt-3 max-w-[40ch] text-[17px] text-text/80">{fam.blurb}</p>
+            <p className="mt-3 max-w-[23.5rem] text-[17px] text-text/80">{fam.blurb}</p>
             <p className="tnum mt-6 text-[15px] text-muted">
               {count[fam.id]} {count[fam.id] === 1 ? "model" : "models"} ·{" "}
               <TransitionLink href={`/products?family=${fam.id}`} className="inline-flex items-center gap-2 text-copper-light hover:underline">

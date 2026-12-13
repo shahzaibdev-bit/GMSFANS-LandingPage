@@ -43,7 +43,7 @@ export default function AboutPage() {
         <div className="grid-12 items-end gap-y-10">
           <div className="col-span-12 md:col-span-5">
             <h2 className="display text-[clamp(40px,5vw,80px)] leading-[0.95]">The hands behind the breeze.</h2>
-            <p className="mt-6 max-w-[40ch] text-[17px] text-text/80">Winders, assemblers and testers, most of them from Gujrat itself.</p>
+            <p className="mt-6 max-w-[23.5rem] text-[17px] text-text/80">Winders, assemblers and testers, most of them from Gujrat itself.</p>
             <div className="mt-10">
               <MagneticButton href="/process" variant="copper">
                 See how we work <Arrow />

@@ -107,7 +107,7 @@ export function Numbers() {
                 </span>
               )}
             </dd>
-            <dt className="order-2 max-w-[24ch] text-[17px] text-ink/70">{s.label}</dt>
+            <dt className="order-2 max-w-[14rem] text-[17px] text-ink/70">{s.label}</dt>
           </div>
         ))}
       </dl>

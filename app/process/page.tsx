@@ -37,7 +37,7 @@ export default function ProcessPage() {
               <div className={`col-span-12 md:col-span-5 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-7"}`}>
                 <p className="tnum display text-[64px] leading-none text-copper">{String(s.n).padStart(2, "0")}</p>
                 <h2 className="display mt-4 text-[clamp(36px,4vw,64px)]">{s.title}</h2>
-                <p className="mt-4 max-w-[44ch] text-[17px] text-text/80">{DETAIL[i].body}</p>
+                <p className="mt-4 max-w-[25.5rem] text-[17px] text-text/80">{DETAIL[i].body}</p>
               </div>
             </li>
           ))}
