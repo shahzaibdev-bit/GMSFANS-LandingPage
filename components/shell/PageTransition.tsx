@@ -7,11 +7,13 @@ import { gsap } from "@/lib/gsap";
 
 interface Ctx {
   navigate: (href: string) => void;
+  /** Shared-element route change (View Transitions API); falls back to the copper wipe. */
+  morph: (href: string) => void;
   /** Increments each time a page is revealed after a transition; titles key off it. */
   revealId: number;
 }
 
-const TransitionCtx = createContext<Ctx>({ navigate: () => {}, revealId: 0 });
+const TransitionCtx = createContext<Ctx>({ navigate: () => {}, morph: () => {}, revealId: 0 });
 export const usePageTransition = () => useContext(TransitionCtx);
 
 /**
@@ -27,6 +29,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const pending = useRef<string | null>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [revealId, setRevealId] = useState(0);
+  const morphDone = useRef<(() => void) | null>(null);
 
   const navigate = useCallback(
     (href: string) => {
@@ -57,8 +60,40 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     [pathname, router],
   );
 
-  // When the route lands, lift the panel off.
+  const morph = useCallback(
+    (href: string) => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown };
+      if (reduced || !doc.startViewTransition) {
+        navigate(href);
+        return;
+      }
+      doc.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            morphDone.current = resolve;
+            router.push(href);
+            // never hold the page hostage if the route is slow
+            setTimeout(() => {
+              morphDone.current?.();
+              morphDone.current = null;
+            }, 1500);
+          }),
+      );
+    },
+    [navigate, router],
+  );
+
+  // When the route lands, finish a pending morph, or lift the wipe panel off.
   useEffect(() => {
+    if (morphDone.current) {
+      window.scrollTo(0, 0);
+      const done = morphDone.current;
+      morphDone.current = null;
+      requestAnimationFrame(() => done());
+      setRevealId((n) => n + 1);
+      return;
+    }
     if (!pending.current || !panel.current) return;
     pending.current = null;
     window.scrollTo(0, 0);
@@ -71,7 +106,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   }, [pathname]);
 
   return (
-    <TransitionCtx.Provider value={{ navigate, revealId }}>
+    <TransitionCtx.Provider value={{ navigate, morph, revealId }}>
       {children}
       <div
         ref={panel}

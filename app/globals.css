@@ -30,6 +30,7 @@
   --margin: clamp(20px, 4vw, 64px);
   --gutter: clamp(16px, 2vw, 32px);
   --space-section: clamp(120px, 18vh, 240px);
+  --radius-card: 4px;
   color-scheme: dark;
 }
 
