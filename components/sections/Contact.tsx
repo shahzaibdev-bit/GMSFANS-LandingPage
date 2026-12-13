@@ -14,11 +14,21 @@ type Errors = Partial<Record<"name" | "phone" | "message" | "form", string>>;
  * that blow off to the right like air, then the thank-you rises in its place. Validation is
  * inline and announced; nothing moves while the visitor is still correcting errors.
  */
-export function Contact({ standalone = false }: { standalone?: boolean }) {
+export function Contact({
+  standalone = false,
+  defaultRole = "customer",
+  title = ["Let's move", "some air."],
+  sectionId = "contact",
+}: {
+  standalone?: boolean;
+  defaultRole?: "customer" | "dealer";
+  title?: string[];
+  sectionId?: string;
+}) {
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const [role, setRole] = useState<"customer" | "dealer">("customer");
+  const [role, setRole] = useState<"customer" | "dealer">(defaultRole);
   const id = useId();
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -63,11 +73,11 @@ export function Contact({ standalone = false }: { standalone?: boolean }) {
   const Heading = standalone ? "h1" : "h2";
 
   return (
-    <section data-theme="ink" id="contact" aria-labelledby={`${id}-title`} className="page-x py-[var(--space-section)]">
+    <section data-theme="ink" id={sectionId} aria-labelledby={`${id}-title`} className="page-x py-[var(--space-section)]">
       <div className="grid-12 gap-y-14">
         <div className="col-span-12 lg:col-span-5">
           <p className="label mb-5 text-copper-light">Contact</p>
-          <RevealLines as={Heading} lines={["Let's move", "some air."]} className="display text-[clamp(44px,6vw,96px)]" />
+          <RevealLines as={Heading} lines={title} className="display text-[clamp(44px,6vw,96px)]" />
           <span id={`${id}-title`} className="sr-only">
             Contact GMS Fans
           </span>

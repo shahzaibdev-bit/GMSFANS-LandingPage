@@ -7,20 +7,24 @@ import { RevealLines } from "@/components/ui/Reveal";
 import { MagneticButton, Arrow } from "@/components/ui/MagneticButton";
 
 /** 9 · Dealer map. Pick a city (hover, tap or keyboard) to see who stocks GMS there. */
-export function DealerSection() {
+export function DealerSection({ compact = false }: { compact?: boolean }) {
   const [sel, setSel] = useState("lahore");
   const city = CITIES.find((c) => c.id === sel)!;
 
   return (
-    <section data-theme="ink" aria-labelledby="dealers-title" className="page-x py-[var(--space-section)]">
+    <section data-theme="ink" aria-labelledby="dealers-title" className={`page-x ${compact ? "pb-[var(--space-section)]" : "py-[var(--space-section)]"}`}>
       <div className="grid-12 items-center gap-y-12">
         <div className="col-span-12 lg:col-span-5">
-          <p className="label mb-5 text-copper-light">Dealers</p>
-          <RevealLines as="h2" lines={["From Gujrat", "to your city."]} className="display text-[clamp(44px,6vw,96px)]" />
+          {!compact && (
+            <>
+              <p className="label mb-5 text-copper-light">Dealers</p>
+              <RevealLines as="h2" lines={["From Gujrat", "to your city."]} className="display text-[clamp(44px,6vw,96px)]" />
+            </>
+          )}
           <span id="dealers-title" className="sr-only">
             Dealer network
           </span>
-          <p className="mt-6 max-w-[40ch] text-[17px] text-text/80">
+          <p className={`max-w-[40ch] text-[17px] text-text/80 ${compact ? "" : "mt-6"}`}>
             GMS fans reach homes through <span className="placeholder-mark">{PLACEHOLDER.dealerCount}</span> dealers across Punjab and Sindh.
           </p>
 

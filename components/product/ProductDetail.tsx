@@ -6,10 +6,11 @@ import { FanPlate } from "@/components/ui/FanPlate";
 import { RevealLines } from "@/components/ui/Reveal";
 import { MagneticButton, Arrow } from "@/components/ui/MagneticButton";
 import { TransitionLink } from "@/components/shell/PageTransition";
+import { Viewer360 } from "./Viewer360";
 
 /**
  * Product page. The plate carries the same view-transition-name as the card it came from, so the
- * browser morphs card → hero. (360° viewer and finish-driven 3D replace the plate in a later pass.)
+ * browser morphs card → hero; ceiling fans then become a 360° 3D viewer in the chosen finish.
  */
 export function ProductDetail({ slug }: { slug: string }) {
   const product = productBySlug(slug)!;
@@ -26,12 +27,7 @@ export function ProductDetail({ slug }: { slug: string }) {
       </nav>
       <div className="grid-12 gap-y-12">
         <div className="col-span-12 lg:col-span-7">
-          <div
-            className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] lg:aspect-[5/5]"
-            style={{ viewTransitionName: `product-${product.slug}` }}
-          >
-            <FanPlate family={product.family} finish={finish} className="h-full w-full" title={`${product.name} in ${FINISHES[finish].name}`} />
-          </div>
+          <Viewer360 product={product} finish={finish} />
         </div>
         <div className="col-span-12 lg:col-span-5 lg:pl-6">
           <p className="label text-copper-light">{fam.name}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { EXPLODE, fanGeometry } from "./fanGeometry";
 import { easeInOutCubic, range } from "@/lib/motion";
@@ -121,6 +121,8 @@ export const FanModel = forwardRef<FanParts, Props>(function FanModel(
     });
     return { metal, bladeMat, steel, iron, copper };
   }, [body, blade, lite]);
+  // finishes swap materials: free the old ones on the GPU
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
 
   const coils = useMemo(() => {
     const n = 12;
