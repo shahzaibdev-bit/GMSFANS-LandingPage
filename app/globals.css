@@ -301,3 +301,9 @@ html.preloaded [data-preloader] {
 @keyframes fam-ring {
   to { stroke-dashoffset: 0; }
 }
+
+/* On Pearl, copper-light text fails AA: placeholders go Ink with a copper dashed frame */
+[data-theme="pearl"] .placeholder-mark {
+  color: var(--color-ink);
+  border-color: var(--color-copper);
+}
