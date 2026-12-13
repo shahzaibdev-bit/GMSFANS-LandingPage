@@ -40,7 +40,7 @@ export function Footer() {
     <footer data-theme="ink" className="relative overflow-hidden bg-ink pt-[var(--space-section)] text-text">
       <div className="grid-12 gap-y-12 page-x">
         <div className="col-span-12 md:col-span-4">
-          <p className="display text-[clamp(32px,3.4vw,52px)] leading-[0.95]">{COMPANY.tagline}</p>
+          <p className="display text-[clamp(32px,3.4vw,52px)] leading-[0.95]">Pure copper.<br />Pure air.</p>
           <address className="mt-6 not-italic text-muted">
             {COMPANY.legal}
             {COMPANY.address.map((l) => (

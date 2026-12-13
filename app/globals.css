@@ -135,8 +135,11 @@ select {
 }
 
 @utility outline-text {
-  color: transparent;
-  -webkit-text-stroke: 1.5px currentColor;
+  /* Variable glyphs have overlapping contours: paint a 2× stroke *under* a fill in the ground
+     colour, so only the outer 1.5px shows and the inner overlaps are covered. */
+  -webkit-text-fill-color: var(--outline-fill, var(--color-ink));
+  -webkit-text-stroke: 3px currentColor;
+  paint-order: stroke fill;
 }
 
 @utility placeholder-mark {
@@ -306,4 +309,19 @@ html.preloaded [data-preloader] {
 [data-theme="pearl"] .placeholder-mark {
   color: var(--color-ink);
   border-color: var(--color-copper);
+}
+
+/* Dealer map: outline draws, arcs draw staggered, then air keeps flowing along them */
+.dealer-map .map-outline { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-expo), fill-opacity 1s ease; fill-opacity: 0; }
+.dealer-map .map-arc { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--ease-expo) calc(0.6s + var(--i) * 0.08s), stroke-opacity 0.3s, stroke-width 0.3s; }
+.dealer-map .map-flow { stroke-dasharray: 6 22; opacity: 0; transition: opacity 0.6s ease 1.6s, stroke-opacity 0.3s; }
+.dealer-map[data-drawn="1"] .map-outline { stroke-dashoffset: 0; fill-opacity: 1; }
+.dealer-map[data-drawn="1"] .map-arc { stroke-dashoffset: 0; }
+.dealer-map[data-drawn="1"] .map-flow { opacity: 1; animation: map-flow 1.6s linear infinite; }
+@keyframes map-flow { to { stroke-dashoffset: -28; } }
+.map-pulse { animation: map-pulse 2.4s var(--ease-expo) infinite; }
+@keyframes map-pulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(4.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dealer-map[data-drawn="1"] .map-flow { animation: none; }
+  .map-pulse { animation: none; opacity: 0; }
 }
