@@ -289,3 +289,15 @@ html.preloaded [data-preloader] {
   80% { transform: scale(0.98, 1.02); }
   100% { transform: none; opacity: 1; }
 }
+
+/* Families · auto-advance ring: the CSS animation is the 5s timer */
+.fam-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: fam-ring;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes fam-ring {
+  to { stroke-dashoffset: 0; }
+}
