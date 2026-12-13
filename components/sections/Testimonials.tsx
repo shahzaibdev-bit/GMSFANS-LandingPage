@@ -45,7 +45,8 @@ export function Testimonials() {
                 variants={{
                   enter: (d: number) => ({ y: d > 0 ? "40%" : "-40%", opacity: 0 }),
                   center: { y: "0%", opacity: 1 },
-                  exit: (d: number) => ({ y: d > 0 ? "-40%" : "40%", opacity: 0 }),
+                  // exits are quick so rapid clicks never feel queued
+                  exit: (d: number) => ({ y: d > 0 ? "-40%" : "40%", opacity: 0, transition: { duration: 0.22, ease: [0.7, 0, 0.84, 0] } }),
                 }}
                 initial="enter"
                 animate="center"

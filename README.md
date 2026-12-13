@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GMS Fans: website
 
-## Getting Started
+Marketing site for **GMS Fans Manufacturing (Pvt.) Ltd.**, Gujrat.
 
-First, run the development server:
+Stack:
+- Next.js 15 (App Router, Turbopack), React 19, TypeScript strict
+- Tailwind 4
+- React Three Fiber
+- GSAP + ScrollTrigger, Lenis, Motion, flubber
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun run build      # production build
+bun run start      # serve the production build
+bun run lint
+bunx tsc --noEmit
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The verification scripts need the dev server running, plus Playwright's Chromium (`bunx playwright install chromium`):
 
-## Learn More
+```bash
+node scripts/audit.mjs http://localhost:3000   # axe WCAG AA + layout shift, every route
+node scripts/shots.mjs --path / --name hero --base http://localhost:3000 --stops 0,1.5 --widths 1440,390
+node scripts/sections.mjs 1440,390              # landing sections (expects port 3100)
+```
 
-To learn more about Next.js, take a look at the following resources:
+On Windows, run the scripts from PowerShell, because Git Bash rewrites `/` arguments.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push this folder to a GitHub repository.
+2. In Vercel choose **Add New → Project** and import the repository. If the repository root is the parent folder, set **Root Directory** to `site`.
+3. Keep the **Next.js** preset and the detected build settings. Vercel installs with Bun from `bun.lock`.
+4. Deploy. No environment variables are needed yet.
 
-## Deploy on Vercel
+From the CLI instead: `bunx vercel` for a preview, `bunx vercel --prod` for production.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before launch: fill the placeholders
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Everything the client must supply shows on the site as `[…]`:
+
+- `lib/site.ts`:
+  - `PLACEHOLDER`: year founded, dealer count, fans per year, phone/WhatsApp, email, warranty years, dealer testimonials
+  - `COMPANY.whatsapp`, `COMPANY.phone`, `COMPANY.email`
+  - each city's `dealers` count
+- `lib/products.ts`: spec values left `null` (speed, power, air delivery, warranty).
+- `lib/images.ts`: a photo `src` for every slot (see `IMAGES.md`).
+- `app/api/enquiry/route.ts`: the form validates but delivers nowhere yet. Connect it to the GMS inbox or CRM (for example Resend, a Google Sheet or WhatsApp Business).
+- `components/sections/Footer.tsx`: the social links point to `#`.
+- Optional: a real fan model (`components/three/GLBFan.tsx` explains the export).
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `app/` | routes |
+| `components/sections/` | landing sections |
+| `components/three/` | 3D |
+| `components/shell/` | preloader, cursor, nav, page transitions, smooth scroll, theme morph |
+| `lib/` | data (products, site, images, silhouettes), motion tokens, hooks |
+| `PRODUCT.md`, `DESIGN.md` | product and design system |
+| `docs/` | risks and motion vocabulary |

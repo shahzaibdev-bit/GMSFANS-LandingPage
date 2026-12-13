@@ -17,7 +17,7 @@ const TransitionCtx = createContext<Ctx>({ navigate: () => {}, morph: () => {}, 
 export const usePageTransition = () => useContext(TransitionCtx);
 
 /**
- * Copper clip-path wipe between routes (~800ms total): the copper panel rises over the page
+ * Copper clip-path wipe between routes (~850ms total incl. route swap): the copper panel rises over the page
  * (expo.inOut), the route changes underneath, then the panel lifts off the top while the next
  * page's title rises out of its mask (MaskTitle). Interruptible: a second navigation during a
  * wipe retargets instead of queueing.
@@ -51,7 +51,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         .fromTo(
           panel.current,
           { clipPath: "inset(100% 0% 0% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "expo.inOut" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "expo.inOut" },
         )
         .add(() => {
           router.push(href);
@@ -101,7 +101,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     tl.current = gsap
       .timeline({ delay: 0.05 })
       .add(() => setRevealId((n) => n + 1))
-      .to(panel.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.55, ease: "expo.inOut" })
+      .to(panel.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.45, ease: "expo.inOut" })
       .set(panel.current, { visibility: "hidden" });
   }, [pathname]);
 
