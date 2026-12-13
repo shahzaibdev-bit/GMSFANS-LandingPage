@@ -70,7 +70,6 @@ export const Photo = forwardRef<
 
 /** Authored stand-in: Graphite plate, fine Mist hatching, the subject drawn as copper line. */
 function PlaceholderPlate({ k, tone }: { k: AnyImageKey; tone: "ink" | "pearl" }) {
-  const img = IMAGES[k];
   const id = `hatch-${k}`;
   const ink = tone === "ink";
   return (
