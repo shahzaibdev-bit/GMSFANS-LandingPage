@@ -76,7 +76,6 @@ export function Numbers() {
   return (
     <section ref={section} data-theme="pearl" aria-labelledby="numbers-title" className="relative py-[var(--space-section)] text-ink">
       <div className="grid-12 page-x gap-y-6">
-        <p className="label col-span-12 text-copper">By the numbers</p>
         <RevealLines
           as="h2"
           lines={["Small factory.", "Serious output."]}
@@ -107,7 +106,7 @@ export function Numbers() {
                 </span>
               )}
             </dd>
-            <dt className="order-2 max-w-[14rem] text-[17px] text-ink/70">{s.label}</dt>
+            <dt className="order-2 max-w-[17rem] text-balance text-[17px] text-ink/70">{s.label}</dt>
           </div>
         ))}
       </dl>

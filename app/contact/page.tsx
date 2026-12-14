@@ -27,7 +27,10 @@ export default function ContactPage() {
               ))}
             </address>
             <a href={maps} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-copper-light underline-offset-4 hover:underline">
-              Open in Google Maps <span aria-hidden>↗</span>
+              Open in Google Maps
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                <path d="M4 10 10 4M5 4h5v5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </div>

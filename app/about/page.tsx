@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <>
       <div data-theme="ink">
-        <PageHeader label="About" title={["A fan factory", "in Gujrat."]} intro={`${COMPANY.legal} makes ceiling, pedestal, wall, table and exhaust fans on G.T. Road, Gujrat.`} />
+        <PageHeader title={["A fan factory", "in Gujrat."]} intro={`${COMPANY.legal} makes ceiling, pedestal, wall, table and exhaust fans on G.T. Road, Gujrat.`} />
         <section aria-label="Our story" className="page-x pb-[var(--space-section)]">
           <div className="grid-12 gap-y-10">
             <div className="col-span-12 md:col-span-7">

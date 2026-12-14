@@ -245,6 +245,16 @@ export const PRODUCTS: Product[] = [
 
 export const familyById = (id: FamilyId) => FAMILIES.find((f) => f.id === id)!;
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
-export const featuredProducts = () => PRODUCTS.filter((p) => p.featured);
+/** Featured fans, ordered so no two neighbours share a family (a carousel should show range). */
+export const featuredProducts = () => {
+  const pool = PRODUCTS.filter((p) => p.featured);
+  const out: Product[] = [];
+  while (pool.length) {
+    const prev = out[out.length - 1]?.family;
+    const i = pool.findIndex((p) => p.family !== prev);
+    out.push(pool.splice(i === -1 ? 0 : i, 1)[0]);
+  }
+  return out;
+};
 export const relatedProducts = (p: Product, n = 3) =>
   [...PRODUCTS.filter((q) => q.slug !== p.slug && q.family === p.family), ...PRODUCTS.filter((q) => q.slug !== p.slug && q.family !== p.family)].slice(0, n);

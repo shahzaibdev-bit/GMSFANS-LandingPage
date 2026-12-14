@@ -82,7 +82,7 @@ export function DealerMap({
 }
 
 function CityButton({ city, on, onSelect }: { city: City; on: boolean; onSelect: (id: string) => void }) {
-  const left = ["karachi", "hyderabad", "sukkur", "faisalabad", "islamabad"].includes(city.id);
+  const left = ["karachi", "hyderabad", "sukkur", "faisalabad"].includes(city.id);
   return (
     <button
       type="button"
@@ -100,7 +100,7 @@ function CityButton({ city, on, onSelect }: { city: City; on: boolean; onSelect:
         />
       </span>
       <span
-        className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[13px] transition-colors duration-200 ${left ? "right-full mr-0.5 text-right" : "left-full ml-0.5"} ${
+        className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[2px] bg-ink/85 px-1 text-[13px] leading-5 transition-colors duration-200 ${left ? "right-full mr-0.5 text-right" : "left-full ml-0.5"} ${
           on || city.hq ? "text-text" : "text-muted group-hover:text-text"
         }`}
       >

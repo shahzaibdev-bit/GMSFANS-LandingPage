@@ -138,7 +138,6 @@ function ProcessScrub() {
               className="relative grid h-full w-screen shrink-0 grid-cols-12 content-end gap-x-[var(--gutter)] page-x pb-[clamp(56px,10vh,120px)]"
             >
               <div className="col-span-12 md:col-span-6 lg:col-span-5">
-                <p className="label mb-4 text-copper-light">{PROCESS_STEPS[i].title}</p>
                 <RevealLines
                   as="h3"
                   lines={panel.title}

@@ -24,7 +24,9 @@ const clash = localFont({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
+  // Body text: preloaded, so normal connections get Inter at once; a slow first visit keeps the
+  // metric-matched fallback for that view instead of re-wrapping paragraphs mid-read (measured CLS).
+  display: "optional",
 });
 
 export const metadata: Metadata = {

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <div data-theme="ink">
-      <PageHeader label="Fans" title={["Every fan we make."]} intro="Eight families, one standard: copper motors wound by hand in Gujrat, balanced and tested before they leave." />
+      <PageHeader title={["Every fan we make."]} intro="Eight families, one standard: copper motors wound by hand in Gujrat, balanced and tested before they leave." />
       <Suspense>
         <ProductIndex />
       </Suspense>

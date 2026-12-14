@@ -108,7 +108,6 @@ export function Families() {
     >
       <div className="grid-12 page-x gap-y-12">
         <div className="col-span-12 max-lg:order-1 lg:col-span-5 lg:row-start-1">
-          <p className="label mb-5 text-copper-light">Families</p>
           <RevealLines as="h2" lines={["Eight ways", "to move air."]} className="display text-[clamp(44px,6vw,96px)]" />
           <span id="families-title" className="sr-only">
             Fan families
@@ -206,9 +205,6 @@ export function Families() {
               <path ref={shape} d={SILHOUETTES[FAMILIES[0].id]} fill="var(--color-text)" />
               <path ref={detail} d={DETAILS[FAMILIES[0].id]} fill="none" stroke="var(--color-copper)" strokeWidth="1.4" strokeLinecap="round" />
             </svg>
-            <p className="tnum label absolute bottom-0 right-0 text-[11px] text-muted" aria-hidden>
-              {String(active + 1).padStart(2, "0")} / {String(FAMILIES.length).padStart(2, "0")}
-            </p>
           </div>
         </div>
       </div>

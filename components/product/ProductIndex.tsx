@@ -37,7 +37,7 @@ export function ProductIndex() {
   return (
     <section aria-label="All fans" className="page-x pb-[var(--space-section)]">
       <LayoutGroup>
-        <div role="group" aria-label="Filter by family" className="sticky top-0 z-30 -mx-[var(--margin)] mb-12 flex flex-wrap gap-2 border-b border-text/10 bg-ink/85 px-[var(--margin)] py-3 backdrop-blur-md">
+        <div role="group" aria-label="Filter by family" className="sticky top-0 z-30 -mx-[var(--margin)] mb-12 flex flex-wrap gap-2 border-b border-text/10 bg-ink px-[var(--margin)] py-3">
           {chips.map((c) => {
             const on = c.id === active;
             return (

@@ -17,7 +17,6 @@ export function DealerSection({ compact = false }: { compact?: boolean }) {
         <div className="col-span-12 lg:col-span-5">
           {!compact && (
             <>
-              <p className="label mb-5 text-copper-light">Dealers</p>
               <RevealLines as="h2" lines={["From Gujrat", "to your city."]} className="display text-[clamp(44px,6vw,96px)]" />
             </>
           )}
@@ -29,12 +28,16 @@ export function DealerSection({ compact = false }: { compact?: boolean }) {
           </p>
 
           <div aria-live="polite" className="mt-10 rounded-[var(--radius-card)] border border-text/10 bg-graphite/60 p-6">
-            <p className="label text-[11px] text-muted">{city.hq ? "Head office and factory" : "Dealers in"}</p>
-            <p className="display mt-2 text-[36px] leading-none">{city.name}</p>
+            <p className="display text-[36px] leading-none">{city.name}</p>
             <p className="mt-4 text-[15px] text-text/75">
-              {city.dealers !== null ? `${city.dealers} dealers` : <span className="placeholder-mark">{PLACEHOLDER.dealerCount}</span>}
-              {!city.hq && " stocking GMS fans and spares."}
-              {city.hq && " Plot 14-B, Small Industrial Estate, G.T. Road."}
+              {city.hq ? (
+                "Head office and factory: Plot 14-B, Small Industrial Estate, G.T. Road."
+              ) : (
+                <>
+                  {city.dealers !== null ? `${city.dealers} dealers` : <span className="placeholder-mark">{PLACEHOLDER.dealerCount}</span>} stocking GMS
+                  fans and spares.
+                </>
+              )}
             </p>
           </div>
 

@@ -24,7 +24,7 @@ export default function ProcessPage() {
   return (
     <>
       <div data-theme="ink">
-        <PageHeader label="Process" title={["From copper", "to comfort."]} intro="Five steps, one roof. Scroll through how a GMS fan is made, then read each step in detail." />
+        <PageHeader title={["From copper", "to comfort."]} intro="Five steps, one roof. Scroll through how a GMS fan is made, then read each step in detail." />
       </div>
       <Process />
       <section data-theme="ink" aria-label="Each step in detail" className="page-x py-[var(--space-section)]">

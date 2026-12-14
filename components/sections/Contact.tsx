@@ -76,7 +76,6 @@ export function Contact({
     <section data-theme="ink" id={sectionId} aria-labelledby={`${id}-title`} className="page-x py-[var(--space-section)]">
       <div className="grid-12 gap-y-14">
         <div className="col-span-12 lg:col-span-5">
-          <p className="label mb-5 text-copper-light">Contact</p>
           <RevealLines as={Heading} lines={title} className="display text-[clamp(44px,6vw,96px)]" />
           <span id={`${id}-title`} className="sr-only">
             Contact GMS Fans

@@ -56,9 +56,11 @@ export const Photo = forwardRef<
         )}
       </div>
       {!img.src && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-start gap-1.5">
-          <span className={`text-[11px] leading-tight ${tone === "ink" ? "text-muted" : "text-ink/70"}`}>{img.brief}</span>
-          <span className="placeholder-mark text-[10px]">replace with real GMS photo</span>
+        // Brief pinned top, mark pinned bottom: when the web font swaps in and the brief re-wraps,
+        // only its own height changes, so nothing moves (a bottom-anchored stack shifted upward).
+        <div aria-hidden className="pointer-events-none absolute inset-3">
+          <span className={`absolute inset-x-0 top-0 text-[11px] leading-tight ${tone === "ink" ? "text-muted" : "text-ink/70"}`}>{img.brief}</span>
+          <span className="placeholder-mark absolute bottom-0 left-0 text-[10px]">replace with real GMS photo</span>
         </div>
       )}
       {!img.src && (

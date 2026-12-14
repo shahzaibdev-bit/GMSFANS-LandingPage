@@ -30,8 +30,7 @@ export function ProductDetail({ slug }: { slug: string }) {
           <Viewer360 product={product} finish={finish} />
         </div>
         <div className="col-span-12 lg:col-span-5 lg:pl-6">
-          <p className="label text-copper-light">{fam.name}</p>
-          <RevealLines as="h1" lines={[product.name]} className="display mt-4 text-[clamp(48px,6vw,96px)]" />
+          <RevealLines as="h1" lines={[product.name]} className="display text-[clamp(48px,6vw,96px)]" />
           <p className="mt-6 max-w-[24.5rem] text-[17px] text-text/80">{product.description}</p>
 
           <fieldset className="mt-10">

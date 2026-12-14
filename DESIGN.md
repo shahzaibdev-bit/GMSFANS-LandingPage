@@ -26,8 +26,8 @@ The page background **morphs between Ink and Pearl** as sections change. Section
 
 ## Type
 
-- **Display:** Clash Display (variable, self-hosted, ITF FFL). 12–16vw in the hero, weight 500–600, tracking −0.04em, leading 0.86. Section display 7–10vw.
-- **Body:** Inter 16–18px, leading 1.55. Measures are set in `rem`, never `ch`: a `ch` changes when the web font swaps in, which re-wraps text and shifts the layout (measured).
+- **Display:** Clash Display (variable, self-hosted, ITF FFL). 12–16vw in the hero, weight 500–600, tracking −0.04em, leading 0.86, **word-spacing +0.14em** (at −0.04em tracking the face's narrow space closes up and words merge). Section display 7–10vw. No kicker labels above headings: the heading names the section.
+- **Body:** Inter 16–18px, leading 1.55, `font-display: optional` (preloaded; a late swap would re-wrap paragraphs). Measures are set in `rem`, never `ch`: a `ch` changes when the web font swaps in, which re-wraps text and shifts the layout (measured).
 - **Numbers:** `font-variant-numeric: tabular-nums` wherever numbers animate (counter, odometer, stats, map counts).
 - **Labels:** Inter 12–13px, uppercase, tracking +0.08em, used for leader-line labels and spec keys only (no eyebrow kickers above headings).
 

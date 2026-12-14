@@ -182,7 +182,6 @@ export function Featured() {
     <section data-theme="ink" aria-labelledby="featured-title" className="relative py-[var(--space-section)]">
       <div className="grid-12 page-x items-end gap-y-8">
         <div className="col-span-12 md:col-span-8">
-          <p className="label mb-5 text-copper-light">Featured fans</p>
           <RevealLines as="h2" lines={["Made for long", "Pakistani summers."]} className="display text-[clamp(44px,7vw,112px)]" />
           <span id="featured-title" className="sr-only">
             Featured fans
@@ -302,7 +301,6 @@ function Card({
         {product.flagship && (
           <span className="label absolute left-4 top-4 rounded-full bg-copper px-3 py-1.5 text-[11px] text-ink">Flagship</span>
         )}
-        <span className="tnum label absolute right-4 top-4 text-[11px] text-muted">{String(index + 1).padStart(2, "0")}</span>
       </div>
       <div className="mt-5 flex items-start justify-between gap-4">
         <div>
