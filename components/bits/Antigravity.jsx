@@ -345,7 +345,7 @@ const Antigravity = ({
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
-    if (window.matchMedia('(max-width: 720px), (prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse), (max-width: 720px), (prefers-reduced-motion: reduce)').matches) return;
     const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true,
       alpha: true,
       premultipliedAlpha: true,

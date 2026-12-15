@@ -5,7 +5,7 @@
   --ink: #19181a;
   --stroke: rgb(25 24 26 / 0.23);
   --soft: rgb(25 24 26 / 0.77);
-  --gutter: clamp(22px, 4.55vw, 104px);
+  --gutter: max(clamp(22px, 4.55vw, 104px), env(safe-area-inset-left), env(safe-area-inset-right));
   --nav: clamp(76px, 5.9vw, 103px);
   --ease: cubic-bezier(0.18, 0.76, 0.21, 1);
   --display: "Anton", Impact, sans-serif;
@@ -384,6 +384,7 @@ small,
   letter-spacing: 0.055em;
 }
 .hamburger {
+  min-width: 44px;
   gap: 11px;
   font-size: 14px;
   font-weight: 600;
@@ -434,6 +435,11 @@ dialog::backdrop {
   flex-direction: column;
 }
 .menuShell .mastInner {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  z-index: 4;
+  background: var(--paper);
   border-bottom: 1px solid var(--stroke);
   justify-content: space-between;
 }
@@ -443,10 +449,10 @@ dialog::backdrop {
   align-items: center;
   grid-template-columns: 1.1fr 1fr;
   gap: 8vw;
-  padding: 4.5vh 0;
+  padding: 3dvh 0;
 }
 .menuLine {
-  font: 400 clamp(40px, min(5.8vw, 10vh), 128px)/1.2 var(--display);
+  font: 400 clamp(32px, min(5.8vw, 9dvh), 128px)/1.2 var(--display);
   padding: 0.14em 0;
   border-bottom: 1px solid var(--stroke);
   gap: 0.27em;
@@ -504,6 +510,7 @@ dialog::backdrop {
   color: var(--paper);
 }
 .menuFoot {
+  margin-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--stroke);
   display: flex;
   justify-content: space-between;
@@ -645,6 +652,7 @@ dialog::backdrop {
 }
 .heroBase > a,
 .scrollCue {
+  min-height: 44px;
   gap: 12px;
 }
 .heroBase > a:hover svg {

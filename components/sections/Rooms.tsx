@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { PRODUCTS, imageFor, specList } from "@/lib/products";
 import ScrollFloat from "../bits/ScrollFloat";
 import { More } from "../ui/Actions";
@@ -65,6 +65,10 @@ function Choice({ initial, label }: { initial: number; label: string }) {
     <article className="choice">
       <label>
         {label}
+        <span className="choiceName" aria-hidden="true">
+          {p.name}
+          <ChevronDown size={16} />
+        </span>
         <select value={index} onChange={(e) => set(Number(e.target.value))}>
           {PRODUCTS.map((item, i) => (
             <option key={item.slug} value={i}>

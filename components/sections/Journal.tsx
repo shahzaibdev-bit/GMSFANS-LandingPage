@@ -15,15 +15,23 @@ export function Gallery() {
   const ref = useRef<HTMLDivElement>(null);
   const [webgl, set] = useState(false);
   useEffect(() => {
+    if (matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2");
-    if (gl && !matchMedia("(prefers-reduced-motion: reduce)").matches) set(true);
+    if (gl) set(true);
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
   }, []);
   function move(next: boolean) {
     const el = ref.current?.querySelector(".flex-carousel");
     if (el) el.dispatchEvent(new KeyboardEvent("keydown", { key: next ? "ArrowRight" : "ArrowLeft" }));
-    else ref.current?.scrollBy({ left: (next ? 1 : -1) * 320 });
+    else if (ref.current) {
+      const [first, second] = ref.current.children;
+      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      ref.current.scrollBy({
+        left: next ? step : -step,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
   }
   return (
     <section className="gallery pad">

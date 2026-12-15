@@ -50,8 +50,27 @@ try {
   await p.goto(base + "/contact?role=supply");
   assert.equal(await p.locator("select").inputValue(), "supply");
   console.log("filter, enquiry, draft and supply path OK");
-  for (const w of [320, 390, 720, 768, 1024, 1440]) {
-    await p.setViewportSize({ width: w, height: 880 });
+  const screens = [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [932, 430],
+    [600, 800],
+    [720, 600],
+    [720, 880],
+    [768, 1024],
+    [1024, 768],
+    [1024, 1366],
+    [1280, 720],
+    [1440, 900],
+    [2560, 1080],
+  ];
+  for (const [width, height] of screens) {
+    await p.setViewportSize({ width, height });
     for (const r of [
       "/",
       "/products",
@@ -68,9 +87,45 @@ try {
         document.documentElement.scrollWidth - innerWidth,
         /dealer|gujrat/i.test(document.body.innerText),
       ]);
-      if (info[0] > 1 || info[1]) errors.push([w, r, info]);
+      if (info[0] > 1 || info[1]) errors.push([width, height, r, info]);
+      if (r === "/") {
+        const controls = p.locator(".mast .hamburger, .mast .locate a, .heroActions a");
+        const fits = await controls.evaluateAll(
+          (nodes) =>
+            nodes.length === 4 &&
+            nodes.every((node) => {
+              const box = node.getBoundingClientRect();
+              return (
+                box.width >= 44 &&
+                box.height >= 44 &&
+                box.left >= 0 &&
+                box.right <= innerWidth &&
+                box.bottom <= innerHeight
+              );
+            }),
+        );
+        if (!fits) errors.push([width, height, "hero controls"]);
+        await p.getByLabel("Open menu").tap();
+        const visible = await p.locator(".menuLine").evaluateAll(
+          (links) =>
+            links.length === 5 &&
+            links.every((a) => {
+              const box = a.getBoundingClientRect();
+              return box.top >= 0 && box.bottom <= innerHeight && box.height >= 44;
+            }),
+        );
+        if (!visible) errors.push([width, height, "menu links"]);
+        await p.getByLabel("Close menu").tap();
+        if (width <= 720) {
+          await p.getByLabel("First model").selectOption({ label: "GM · Champagne gold" });
+          const [first, second] = await p.locator(".choice .plate").evaluateAll((photos) =>
+            photos.map((photo) => photo.getBoundingClientRect().top),
+          );
+          if (Math.abs(first - second) > 1) errors.push([width, height, "comparison alignment"]);
+        }
+      }
     }
-    console.log("checked", w);
+    console.log("checked", width, height);
   }
   await ctx.close();
   assert.deepEqual(errors, []);

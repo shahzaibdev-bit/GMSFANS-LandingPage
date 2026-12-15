@@ -315,6 +315,9 @@
   font: 400 clamp(46px, 5.15vw, 110px)/1.18 var(--display);
   letter-spacing: -0.024em;
 }
+.choiceName {
+  display: none;
+}
 .choice,
 .choice select {
   min-width: 0;
@@ -451,6 +454,14 @@ footer {
 .search input {
   flex: 1;
   min-width: 0;
+  font-size: 16px;
+}
+.search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -10px;
 }
 input::placeholder {
   color: var(--soft);
@@ -562,15 +573,21 @@ input::placeholder {
 .galleryStage {
   height: clamp(430px, 44vw, 800px);
 }
-.flatGallery {
+.galleryStage.flatGallery {
   display: flex;
+  height: auto;
   overflow: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
   padding-inline: var(--gutter);
   gap: 22px;
   align-items: center;
 }
 .flatGallery img {
-  width: min(70vw, 520px);
+  scroll-snap-align: start;
+  width: min(74vw, 82svh, 520px);
+  aspect-ratio: 1.35;
+  object-fit: cover;
   height: auto;
   flex-shrink: 0;
 }
@@ -610,12 +627,33 @@ input::placeholder {
   max-width: 52ch;
   margin-top: 20px;
 }
+.heroBase {
+  padding-block: clamp(5px, 0.7vw, 15px);
+}
+.btn,
+.locate a,
+.more,
+.tabs button,
+.filters a,
+.choice select,
+.logo {
+  min-height: 44px;
+}
+@media (pointer: coarse) {
+  .footerTop nav a,
+  .footerTop address a {
+    min-height: 44px;
+  }
+}
 @media (min-width: 1800px) {
   .heroInner {
     min-height: 100svh;
   }
   .hero h1 {
-    font-size: min(14vw, 22svh, 300px);
+    font-size: min(14vw, 20svh, 300px);
+  }
+  .heroStage {
+    padding-block: min(3.5vw, 5svh);
   }
 }
 @media (max-width: 1100px) {
@@ -642,7 +680,7 @@ input::placeholder {
     flex-basis: 39vw;
   }
   .menuLine {
-    font-size: 5vw;
+    font-size: min(5vw, 9dvh);
   }
   .gridFans {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -672,11 +710,9 @@ input::placeholder {
   .mastInner {
     justify-content: space-between;
   }
-  .heroInner {
-    min-height: 710px;
-  }
+
   .hero h1 {
-    font-size: 14.6vw;
+    font-size: min(14.6vw, 22svh);
   }
   .heroActions .btn {
     padding: 1em;
@@ -713,7 +749,7 @@ input::placeholder {
 }
 @media (max-width: 720px) {
   :root {
-    --gutter: 5vw;
+    --gutter: max(5vw, env(safe-area-inset-left), env(safe-area-inset-right));
     --nav: 70px;
   }
   .pad {
@@ -761,10 +797,10 @@ input::placeholder {
   .menuContent {
     display: block;
     flex: none;
-    padding: 5vh 0;
+    padding: 4dvh 0;
   }
   .menuLine {
-    font-size: clamp(36px, 9vw, 60px);
+    font-size: clamp(29px, min(9.5vw, 7.8dvh), 60px);
     padding: 0.28em 0;
     gap: 12px;
   }
@@ -779,88 +815,6 @@ input::placeholder {
     align-items: start;
     flex-direction: column;
     gap: 10px;
-  }
-  .heroInner {
-    min-height: min(100svh, 1040px);
-  }
-  .heroMeta span + span {
-    display: none;
-  }
-  .heroMeta {
-    font-size: clamp(9px, 2.35vw, 13px);
-    letter-spacing: 0.045em;
-    padding: 12px 0;
-  }
-  .heroMeta span:first-child:before {
-    display: inline-block;
-    width: 20px;
-  }
-  .heroStage {
-    display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    padding: clamp(25px, 3.3svh, 38px) 0 30px;
-  }
-  .heroCopy {
-    display: contents;
-  }
-  .hero h1 {
-    display: flex;
-    align-items: baseline;
-    gap: 0.24em;
-    font-size: 19vw;
-    line-height: 1;
-    white-space: nowrap;
-    justify-content: flex-start;
-  }
-  .hero h1 em {
-    font-size: 1.21em;
-    margin: 0;
-    line-height: 1;
-  }
-  .studio {
-    position: relative;
-    width: 109%;
-    height: 100%;
-    min-height: clamp(250px, 76vw, 475px);
-    inset: auto;
-    margin-inline: -5%;
-    grid-row: 2;
-  }
-  .studio video {
-    width: 100%;
-    height: 109%;
-  }
-  .studio:after {
-    bottom: 10%;
-  }
-  .hero .lead {
-    margin: 10px 0 22px;
-    max-width: 30em;
-    font-size: clamp(16px, 4.18vw, 22px);
-  }
-  .heroActions {
-    flex-wrap: nowrap;
-    gap: 10px;
-  }
-  .heroActions .btn {
-    font-size: clamp(12px, 3.32vw, 17px);
-    padding: 1.13em 1.32em;
-    gap: 0.6em;
-  }
-  .heroActions .btn svg {
-    width: 1.15em;
-    height: 1.15em;
-  }
-  .heroBase {
-    padding: 17px 0;
-    font-size: 14px;
-  }
-  .heroBase > a,
-  .scrollCue {
-    gap: 8px;
-  }
-  .heroBase .scrollCue {
-    font-size: 10px;
   }
   h1 {
     font-size: clamp(53px, 12vw, 82px);
@@ -894,7 +848,7 @@ input::placeholder {
     flex-direction: column;
   }
   .rail > .productLink {
-    flex-basis: 77vw;
+    flex-basis: min(77vw, 330px);
   }
   .tileLabel {
     margin-top: 14px;
@@ -947,11 +901,46 @@ input::placeholder {
   .comparison .scroll-float-text {
     font-size: 56px;
   }
+  .choice {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-self: stretch;
+    justify-items: start;
+  }
   .choice label {
+    width: 100%;
+    position: relative;
     font-size: 13px;
+  }
+  .choiceName {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.3em;
+    padding-block: 5px;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1.25;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .choiceName svg {
+    flex-shrink: 0;
   }
   .choice select {
     font-size: 16px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .choice label:has(:focus-visible) {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
   }
   .choice .plate {
     margin: 18px 0;
@@ -959,6 +948,9 @@ input::placeholder {
   }
   .choice .circle {
     display: none;
+  }
+  .choice dl {
+    width: 100%;
   }
   .choice dl > div {
     flex-direction: column;
@@ -994,7 +986,7 @@ input::placeholder {
     margin-top: 8vw;
   }
   .gridFans {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
     row-gap: 44px;
   }
   .search {
@@ -1040,16 +1032,294 @@ input::placeholder {
   .contact label {
     min-width: 0;
   }
-  .galleryStage {
-    height: 370px;
-  }
+
   .workshop .scroll-expand__overlay {
     padding-bottom: 12svh;
   }
 }
+/* Stack the film between the title and copy on portrait tablets, too. */
+@media (max-width: 720px), (max-width: 1100px) and (max-aspect-ratio: 4/5) {
+  .heroInner {
+    min-height: 100svh;
+  }
+  .heroMeta span + span {
+    display: none;
+  }
+  .heroMeta {
+    font-size: clamp(9px, 2.35vw, 13px);
+    letter-spacing: 0.045em;
+    padding: 12px 0;
+  }
+  .heroMeta span:first-child:before {
+    display: inline-block;
+    width: 20px;
+  }
+  .heroStage {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    padding: clamp(25px, 3.3svh, 38px) 0 30px;
+  }
+  .heroCopy {
+    display: contents;
+  }
+  .hero h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.24em;
+    font-size: min(19vw, 17svh);
+    line-height: 1;
+    white-space: nowrap;
+    justify-content: flex-start;
+  }
+  .hero h1 em {
+    font-size: 1.21em;
+    margin: 0;
+    line-height: 1;
+  }
+  .studio {
+    position: relative;
+    width: 109%;
+    height: 100%;
+    min-height: min(68vw, 39svh);
+    inset: auto;
+    margin-inline: -5%;
+    grid-row: 2;
+  }
+  .studio video {
+    width: 100%;
+    height: 135%;
+  }
+  .studio:after {
+    bottom: 10%;
+  }
+  .hero h1,
+  .hero .lead,
+  .heroActions {
+    position: relative;
+    z-index: 1;
+  }
+  .hero .lead {
+    margin: 10px 0 22px;
+    max-width: 32em;
+    text-wrap: pretty;
+    font-size: clamp(16px, 4.18vw, 22px);
+  }
+  .heroActions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .heroActions .btn {
+    font-size: clamp(12px, 3.32vw, 17px);
+    padding: 1.13em 1.32em;
+    gap: 0.6em;
+  }
+  .heroActions .btn svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .heroBase {
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .heroBase > a,
+  .scrollCue {
+    gap: 8px;
+  }
+  .heroBase .scrollCue {
+    font-size: 10px;
+  }
+}
+@media (max-width: 720px) {
+  .heroActions > div {
+    flex: 1;
+  }
+  .heroActions :is(.btn, .blackBtn) {
+    width: 100%;
+    justify-content: center;
+  }
+  .heroActions .btn {
+    padding-inline: 0.6em;
+  }
+  .catalog,
+  .detail,
+  .contact {
+    padding-top: 36px;
+  }
+  .detail .plate {
+    max-height: 50svh;
+  }
+  .galleryStage {
+    height: clamp(255px, 82vw, 370px);
+  }
+}
+@media (max-width: 720px) and (max-height: 810px) {
+  :root {
+    --nav: 60px;
+  }
+  .heroStage {
+    padding-block: 2.5svh;
+  }
+  .heroMeta {
+    padding-block: 9px;
+  }
+  .studio {
+    min-height: min(65vw, 32svh);
+  }
+  .hero .lead {
+    margin: 5px 0 14px;
+  }
+  .heroBase {
+    padding-block: 0;
+  }
+}
+@media (min-width: 721px) and (max-height: 800px) {
+  .heroStage {
+    padding-block: 3svh;
+  }
+  .hero h1 {
+    font-size: min(14vw, 21svh);
+  }
+  .heroMeta,
+  .heroBase {
+    padding-block: 1.5svh;
+  }
+  .hero .lead {
+    margin-block: 0.8em 1.1em;
+    font-size: clamp(16px, 2.45svh, 20px);
+  }
+}
+/* Short, wide screens have room for the film alongside a single-line title. */
+@media (min-width: 520px) and (max-height: 600px) and (orientation: landscape) {
+  :root {
+    --nav: clamp(54px, 14svh, 68px);
+  }
+  .heroMeta {
+    display: none;
+  }
+  .heroStage {
+    display: flex;
+    padding-block: 12px;
+  }
+  .heroStage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 1px;
+    background: #faf9f65e;
+  }
+  .heroCopy {
+    display: block;
+    width: 55%;
+  }
+  .hero h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2em;
+    font-size: min(10.3vw, 20svh);
+    line-height: 1;
+  }
+  .hero h1 em {
+    margin: 0;
+    font-size: 1.18em;
+    line-height: 1;
+  }
+  .studio {
+    position: absolute;
+    inset: 0 -5% 0 auto;
+    width: 54%;
+    min-height: 0;
+    margin: 0;
+  }
+  .studio video {
+    height: 120%;
+  }
+  .hero .lead {
+    margin: 0 0 1em;
+    max-width: min(95%, 27em);
+    font-size: clamp(14px, 1.92vw, 18px);
+    line-height: 1.35;
+  }
+  .heroActions {
+    gap: 8px;
+  }
+  .heroActions .btn {
+    font-size: clamp(12px, 1.6vw, 15px);
+    padding: 0.8em 1em;
+    gap: 0.4em;
+  }
+  .heroBase {
+    font-size: 14px;
+    padding-block: 0;
+  }
+  .pad {
+    padding-block: 46px;
+  }
+  .detail .plate,
+  .stageImage,
+  .guidePhoto,
+  .story .still {
+    max-height: 78svh;
+    width: 100%;
+  }
+  .workshop .scroll-expand__overlay {
+    padding-bottom: 6svh;
+  }
+  .workshop h2 {
+    font-size: clamp(34px, 11svh, 56px);
+  }
+  .workshop .eyebrow {
+    margin-bottom: 12px;
+  }
+  .workshop p:last-child {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 520px) and (max-width: 720px) and (max-height: 600px) and (orientation: landscape) {
+  .heroActions .btn svg {
+    display: none;
+  }
+  .heroActions .btn {
+    padding-inline: 0.45em;
+  }
+  .heroBase {
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) {
+  .menuContent {
+    flex: 1;
+    padding-block: 2dvh;
+  }
+  .menuLine {
+    font-size: clamp(23px, 7.7dvh, 40px);
+    padding-block: 0.1em;
+    min-height: 44px;
+  }
+  .menuLine small {
+    margin-top: 0.5em;
+  }
+  .menuFoot {
+    font-size: 13px;
+    padding: 6px 0;
+    flex-direction: row;
+    align-items: center;
+  }
+  .menuFoot em {
+    font-size: 1.4em;
+  }
+  .menuArt {
+    max-height: 56dvh;
+  }
+}
+@media (max-width: 519px) and (max-height: 540px) {
+  .menuFoot em {
+    display: none;
+  }
+}
 @media (max-width: 365px) {
   .heroActions .btn {
-    padding: 1.12em 1.08em;
+    padding: 1em 0.5em;
   }
   .heroActions svg {
     display: none;

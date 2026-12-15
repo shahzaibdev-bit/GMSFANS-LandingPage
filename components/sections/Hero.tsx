@@ -46,13 +46,22 @@ export function Hero() {
           delay: 0.14,
           ease: "power3.out",
         });
-        gsap
-          .timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.4 } })
-          .to(".studio", { yPercent: 9, scale: 1.04, ease: "none" }, 0)
-          .to(".heroCopy h1, .heroCopy .lead", { yPercent: -14, opacity: 0, ease: "power1.in" }, 0);
       }, root);
       return () => scope.revert();
     });
+    mm.add(
+      "(prefers-reduced-motion:no-preference) and (pointer:fine) and (min-width:721px) and (min-height:541px) and (min-aspect-ratio: 1/1)",
+      () => {
+        gsap
+          .timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.4 } })
+          .to(root.querySelector(".studio"), { yPercent: 9, scale: 1.04, ease: "none" }, 0)
+          .to(
+            root.querySelectorAll(".heroCopy h1, .heroCopy .lead"),
+            { yPercent: -14, opacity: 0, ease: "power1.in" },
+            0,
+          );
+      },
+    );
     return () => {
       mm.revert();
       observer.disconnect();
