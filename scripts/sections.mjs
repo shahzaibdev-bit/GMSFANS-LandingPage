@@ -3,19 +3,19 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const SECTIONS = {
-  manifesto: 'section[aria-label="What we believe"]',
-  why: 'section[aria-labelledby="why-title"]',
-  marquee: 'section[aria-label^="Pure copper"]',
-  dealers: 'section[aria-labelledby="dealers-title"]',
-  testimonials: 'section[aria-labelledby="t-title"]',
-  contact: "section#contact",
+  hero: ".hero",
+  range: ".range",
+  craft: ".making",
+  guide: ".guide",
+  comparison: ".comparison",
+  supply: ".supply",
   footer: "footer",
 };
 const widths = (process.argv[2] ?? "1440,1024,768,390").split(",").map(Number);
 const names = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(SECTIONS);
 const out = fileURLToPath(new URL("../.impeccable/review/sections/", import.meta.url));
 mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch();
 const errs = [];
 for (const w of widths) {
   const p = await b.newPage({ viewport: { width: w, height: w >= 1024 ? 900 : w >= 768 ? 1024 : 844 } });

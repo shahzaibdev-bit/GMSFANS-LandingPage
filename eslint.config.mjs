@@ -16,6 +16,7 @@ const eslintConfig = [
       "node_modules/**",
       ".next/**",
       ".next-build/**",
+      ".next-final/**",
       ".impeccable/**",
       "out/**",
       "build/**",

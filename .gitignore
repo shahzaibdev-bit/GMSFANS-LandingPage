@@ -44,3 +44,5 @@ next-env.d.ts
 /.next-build/
 /.impeccable/review/
 /test-results/
+/.next-final/
+/debug.log

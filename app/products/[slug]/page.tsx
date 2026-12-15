@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = productBySlug(slug);
   if (!p) return {};
-  return { title: `${p.name} · GMS Fans`, description: p.description };
+  return { title: `${p.name}`, description: p.detail };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {

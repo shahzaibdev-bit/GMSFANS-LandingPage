@@ -1,12 +1,12 @@
 # GMS Fans: website
 
-Marketing site for **GMS Fans Manufacturing (Pvt.) Ltd.**, Gujrat.
+Marketing site for **G.M.S Industries**, Gujranwala.
 
 Stack:
 - Next.js 15 (App Router, Turbopack), React 19, TypeScript strict
 - Tailwind 4
-- React Three Fiber
-- GSAP + ScrollTrigger, Lenis, Motion, flubber
+- React Bits, Anton, DM Sans, Instrument Serif, Lucide
+- GSAP + ScrollTrigger, Lenis, Motion
 
 ## Run it
 
@@ -27,7 +27,8 @@ bunx tsc --noEmit
 The verification scripts need the dev server running, plus Playwright's Chromium (`bunx playwright install chromium`):
 
 ```bash
-node scripts/audit.mjs http://localhost:3000   # axe WCAG AA + layout shift, every route
+node scripts/catalogue-check.mjs http://localhost:3000   # catalogue, motion and enquiry flows
+node scripts/audit.mjs http://localhost:3000   # axe WCAG AA and layout shift on key routes
 node scripts/shots.mjs --path / --name hero --base http://localhost:3000 --stops 0,1.5 --widths 1440,390
 node scripts/sections.mjs 1440,390              # landing sections (expects port 3100)
 ```
@@ -39,32 +40,14 @@ On Windows, run the scripts from PowerShell, because Git Bash rewrites `/` argum
 1. Push this folder to a GitHub repository.
 2. In Vercel choose **Add New → Project** and import the repository. If the repository root is the parent folder, set **Root Directory** to `site`.
 3. Keep the **Next.js** preset and the detected build settings. Vercel installs with Bun from `bun.lock`.
-4. Deploy. No environment variables are needed yet.
+4. Set up enquiry delivery if available, then deploy.
 
 From the CLI instead: `bunx vercel` for a preview, `bunx vercel --prod` for production.
 
-## Before launch: fill the placeholders
+## Before launch
 
-Everything the client must supply shows on the site as `[…]`:
-
-- `lib/site.ts`:
-  - `PLACEHOLDER`: year founded, dealer count, fans per year, phone/WhatsApp, email, warranty years, dealer testimonials
-  - `COMPANY.whatsapp`, `COMPANY.phone`, `COMPANY.email`
-  - each city's `dealers` count
-- `lib/products.ts`: spec values left `null` (speed, power, air delivery, warranty).
-- `lib/images.ts`: a photo `src` for every slot (see `IMAGES.md`).
-- `app/api/enquiry/route.ts`: the form validates but delivers nowhere yet. Connect it to the GMS inbox or CRM (for example Resend, a Google Sheet or WhatsApp Business).
-- `components/sections/Footer.tsx`: the social links point to `#`.
-- Optional: a real fan model (`components/three/GLBFan.tsx` explains the export).
-
-## Where things are
-
-| Path | Contents |
-|---|---|
-| `app/` | routes |
-| `components/sections/` | landing sections |
-| `components/three/` | 3D |
-| `components/shell/` | preloader, cursor, nav, page transitions, smooth scroll, theme morph |
-| `lib/` | data (products, site, images, silhouettes), motion tokens, hooks |
-| `PRODUCT.md`, `DESIGN.md` | product and design system |
-| `docs/` | risks and motion vocabulary |
+- Verify the photos, logo and film with GMS. See [media notes](IMAGES.md).
+- Check names, specs and finish options in `lib/products.ts`. Blank specs stay hidden.
+- Check the factory address and two phone numbers from the catalogue cover in `lib/site.ts`. Review company copy before publishing. The example history uses `GMS_FOUNDING_YEAR=1998` and `GMS_HISTORY_DRAFT=1` in the local preview only. Leave both unset to omit it.
+- To enable delivery set the server environment variable `GMS_ENQUIRY_URL` to a trusted HTTPS endpoint that accepts JSON POST requests with name, phone, city, role and message. Return a successful 2xx response only after accepting an enquiry. Without this variable the form prepares a local draft for copying. The site stores no submissions.
+- Confirm delivery with a test enquiry before accepting customer data.

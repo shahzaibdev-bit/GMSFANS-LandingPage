@@ -1,260 +1,351 @@
-/**
- * All GMS Fans product data lives here, typed.
- *
- * `null` spec values are placeholders the client must fill: the UI shows them
- * as visibly marked "[…]" boxes, never as invented figures.
- */
-
-export type FamilyId =
-  | "ceiling"
-  | "bracket"
-  | "pedestal"
-  | "table"
-  | "exhaust"
-  | "box"
-  | "false-ceiling"
-  | "circomatic";
-
-export type FinishId = "off-white" | "pearl-ivory" | "graphite" | "ink" | "antique-copper" | "mist-silver";
-
-export interface Finish {
-  id: FinishId;
-  name: string;
-  /** Body colour of the 3D model. Kept to palette tints (DESIGN.md). */
-  body: string;
-  /** Blade colour of the 3D model. */
-  blade: string;
-  /** Card tint the UI shifts toward on hover. */
-  tint: string;
-}
-
-export interface Family {
-  id: FamilyId;
-  name: string;
-  short: string;
-  blurb: string;
-  /** Blade count used by the family silhouette and 3D thumbnail. */
-  blades: number;
-  /** Mount/visual type for the procedural 3D model. */
-  model: "ceiling" | "pedestal" | "wall" | "table" | "exhaust" | "box";
-}
-
-export interface Spec {
-  label: string;
-  /** null → placeholder, shown as "[label]". */
-  value: string | null;
-}
-
-export interface Product {
+export const FAMILIES = [
+  {
+    id: "ceiling",
+    name: "Ceiling fans",
+    use: "Living rooms and bedrooms",
+    note: "Compare the centre design, blade count and finish. Tell us the room dimensions and ceiling height when you request a sweep size.",
+  },
+  {
+    id: "pedestal",
+    name: "Pedestal fans",
+    use: "Open rooms and work areas",
+    note: "Use a floor-standing fan where airflow needs to move between seating or work areas. Ask about the base footprint and the overall height.",
+  },
+  {
+    id: "bracket",
+    name: "Bracket fans",
+    use: "Shops and shared spaces",
+    note: "A wall bracket frees the floor below. Include the mounting location and the area you want to reach in your enquiry.",
+  },
+  {
+    id: "exhaust",
+    name: "Exhaust fans",
+    use: "Kitchens and utility spaces",
+    note: "Choose a body material and measure the opening before ordering. Ask the factory to match the frame dimensions to the opening.",
+  },
+  {
+    id: "laundry",
+    name: "Laundry",
+    use: "Household laundry",
+    note: "The washer and dryer are separate machines. Tell us your typical load and the space you have available to confirm capacity and dimensions.",
+  },
+  {
+    id: "madhani",
+    name: "Madhani",
+    use: "Milk and yoghurt churning",
+    note: "Share the size of your vessel and your usual batch volume so we can confirm fit and operating requirements.",
+  },
+] as const;
+export type FamilyId = (typeof FAMILIES)[number]["id"];
+export type Product = {
+  page: number;
   slug: string;
   name: string;
   family: FamilyId;
-  tagline: string;
-  description: string;
-  finishes: FinishId[];
-  /** Key into IMAGES in lib/images.ts. */
-  image: ImageKey;
-  sweep: string | null;
-  specs: Spec[];
-  flagship?: boolean;
-  /** Shown in the landing-page carousel. */
-  featured?: boolean;
-}
-
-export type ImageKey =
-  | "ceilingLiving"
-  | "ceilingBedroom"
-  | "pedestalRoom"
-  | "wallFan"
-  | "tableFan"
-  | "exhaust"
-  | "boxFan"
-  | "falseCeiling"
-  | "circomatic";
-
-export const FINISHES: Record<FinishId, Finish> = {
-  "off-white": { id: "off-white", name: "Off-White", body: "#EDEAE3", blade: "#F4F1EA", tint: "#F4F1EA" },
-  "pearl-ivory": { id: "pearl-ivory", name: "Pearl Ivory", body: "#E8DED0", blade: "#F4F1EA", tint: "#E8DED0" },
-  graphite: { id: "graphite", name: "Graphite", body: "#1B2028", blade: "#2A303A", tint: "#1B2028" },
-  ink: { id: "ink", name: "Ink Black", body: "#0E1116", blade: "#1B2028", tint: "#0E1116" },
-  "antique-copper": { id: "antique-copper", name: "Antique Copper", body: "#8E4A2A", blade: "#C26A3D", tint: "#C26A3D" },
-  "mist-silver": { id: "mist-silver", name: "Mist Silver", body: "#C9D6DF", blade: "#DDE5EB", tint: "#C9D6DF" },
+  finish: string;
+  blades: number;
+  detail: string;
+  size?: string;
 };
-
-export const FAMILIES: Family[] = [
-  { id: "ceiling", name: "Ceiling", short: "Ceiling", blurb: "The everyday workhorse: wide sweep, quiet copper motor, built for long summers.", blades: 3, model: "ceiling" },
-  { id: "bracket", name: "Bracket / Wall", short: "Wall", blurb: "Mounted high, oscillating wide: kitchens, shops and corridors.", blades: 3, model: "wall" },
-  { id: "pedestal", name: "Pedestal", short: "Pedestal", blurb: "Height-adjustable air that goes where you sit.", blades: 3, model: "pedestal" },
-  { id: "table", name: "Table", short: "Table", blurb: "Small, close and steady: a desk, a counter, a bedside.", blades: 5, model: "table" },
-  { id: "exhaust", name: "Exhaust", short: "Exhaust", blurb: "Pulls heat, steam and smoke out of kitchens and baths.", blades: 5, model: "exhaust" },
-  { id: "box", name: "Box / Louver", short: "Box", blurb: "Rotating louvers sweep air across the whole room.", blades: 5, model: "box" },
-  { id: "false-ceiling", name: "False ceiling", short: "False ceiling", blurb: "Flush-mounted for offices and low rooms.", blades: 4, model: "ceiling" },
-  { id: "circomatic", name: "Circomatic", short: "Circomatic", blurb: "A ceiling-mounted fan that turns in a full circle.", blades: 3, model: "ceiling" },
-];
-
-/** Spec helper: every product carries the same keys, so tables line up. */
-const specs = (s: Partial<Record<"Sweep" | "Speed" | "Power" | "Air delivery" | "Motor" | "Warranty", string>>): Spec[] =>
-  (["Sweep", "Speed", "Power", "Air delivery", "Motor", "Warranty"] as const).map((label) => ({ label, value: s[label] ?? null }));
-
+// Page numbers follow the GMS 2027 catalogue, including its front cover.
 export const PRODUCTS: Product[] = [
   {
-    slug: "royal-deluxe-56",
-    name: "Royal Deluxe 56\"",
+    page: 2,
+    slug: "gm-1010",
+    name: "GM 1010",
+    finish: "Black & gold",
     family: "ceiling",
-    tagline: "Full copper motor. Off-White.",
-    description:
-      "Our flagship ceiling fan. A full copper motor wound in Gujrat, balanced blades and a finish that sits quietly in any room.",
-    finishes: ["off-white", "pearl-ivory", "antique-copper"],
-    image: "ceilingLiving",
-    sweep: "56\"",
-    specs: specs({ Sweep: "56\" (1400 mm)", Motor: "Full copper, wound in-house" }),
-    flagship: true,
-    featured: true,
+    blades: 5,
+    detail: "Curled gold brackets and a fluted centre cap.",
   },
   {
-    slug: "eco-breeze-56",
-    name: "Eco Breeze 56\"",
+    page: 3,
+    slug: "gm-ivory",
+    name: "GM · Ivory",
+    finish: "Ivory & walnut",
     family: "ceiling",
-    tagline: "Efficient. Pearl Ivory.",
-    description:
-      "Built to draw less power through long nights. Same copper winding, a lighter footprint on the bill.",
-    finishes: ["pearl-ivory", "off-white", "mist-silver"],
-    image: "ceilingBedroom",
-    sweep: "56\"",
-    specs: specs({ Sweep: "56\" (1400 mm)", Motor: "Copper, wound in-house" }),
-    flagship: true,
-    featured: true,
+    blades: 5,
+    detail: "Dark carved brackets, gold fasteners and a walnut fluted dome on cream blades.",
   },
   {
-    slug: "pedestal-pro-24",
-    name: "Pedestal Pro 24\"",
+    page: 4,
+    slug: "gm-gold",
+    name: "GM · Champagne gold",
+    finish: "Champagne gold",
+    family: "ceiling",
+    blades: 5,
+    detail: "Sculpted gold brackets, a patterned medallion and champagne blades.",
+  },
+  {
+    page: 5,
+    slug: "gm-wood",
+    name: "GM · Walnut",
+    finish: "Walnut & black",
+    family: "ceiling",
+    blades: 5,
+    detail: "Deep wood grain, matching motor housing and black sculpted brackets.",
+  },
+  {
+    page: 6,
+    slug: "gm-1012",
+    name: "GM 1012",
+    finish: "Gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "Gold vent bands, ribbed dome and pointed finial.",
+  },
+  {
+    page: 7,
+    slug: "gm-1014",
+    name: "GM 1014",
+    finish: "Black & gold",
+    family: "ceiling",
+    blades: 4,
+    detail: "A black motor and four black blades with gold vents and fluted gold finial.",
+  },
+  {
+    page: 8,
+    slug: "cm-1013",
+    name: "CM 1013",
+    finish: "Grey & mahogany",
+    family: "ceiling",
+    blades: 4,
+    detail: "A silver grey cylindrical motor with a radial grille and four mahogany blades.",
+  },
+  {
+    page: 9,
+    slug: "cm-1015",
+    name: "CM 1015",
+    finish: "Black & oak",
+    family: "ceiling",
+    blades: 4,
+    detail: "A plain matte black cylindrical motor with four oak grain blades.",
+  },
+  {
+    page: 10,
+    slug: "sp-1012",
+    name: "SP 1012",
+    finish: "Ivory & gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "A white shell, champagne vent details and gold centre dome.",
+  },
+  {
+    page: 11,
+    slug: "sp-1013",
+    name: "SP 1013",
+    finish: "Black & gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "Satin black blades with gold accents on the motor and ribbed dome.",
+  },
+  {
+    page: 12,
+    slug: "sp-1014",
+    name: "SP 1014",
+    finish: "Gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "Gold blades and housing with fine polished detailing.",
+  },
+  {
+    page: 13,
+    slug: "supreme-1020",
+    name: "Supreme 1020",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "Smooth rounded white centre with a small wood grain disc and fine dark trim.",
+  },
+  {
+    page: 14,
+    slug: "tulip-1022",
+    name: "Tulip 1022",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "Two fine concentric rings and a wood grain centre cap.",
+  },
+  {
+    page: 15,
+    slug: "horizone-1018",
+    name: "Horizone 1018",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "A recessed walnut disc with three white geometric inlays.",
+  },
+  {
+    page: 16,
+    slug: "sm-1018",
+    name: "SM 1018",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "Broad unbroken walnut disc with a white housing.",
+  },
+  {
+    page: 17,
+    slug: "icon-1019",
+    name: "Icon 1019",
+    finish: "White & burgundy",
+    family: "ceiling",
+    blades: 3,
+    detail: "A quilted burgundy insert with gold studs and a gold rim.",
+  },
+  {
+    page: 18,
+    slug: "magnum-1019",
+    name: "Magnum 1019",
+    finish: "Matte black",
+    family: "ceiling",
+    blades: 3,
+    detail: "All-black blades and casing with an embossed round centre panel.",
+  },
+  {
+    page: 19,
+    slug: "smile-1016",
+    name: "Smile 1016",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "A deeply textured wood grain ring around a dark brown centre.",
+  },
+  {
+    page: 20,
+    slug: "smile-1017",
+    name: "Smile 1017",
+    finish: "White & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "A deeply textured wood grain ring around a white centre.",
+  },
+  {
+    page: 21,
+    slug: "ad-1018",
+    name: "AD 1018",
+    finish: "Satin gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "A smooth gold dome and small polished button.",
+  },
+  {
+    page: 22,
+    slug: "prince-g-1019",
+    name: "Prince-G 1019",
+    finish: "Ivory & gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "A broad champagne centre disc with a polished gold edge.",
+  },
+  {
+    page: 23,
+    slug: "prince-s-1020",
+    name: "Prince-S 1020",
+    finish: "Ivory & gold",
+    family: "ceiling",
+    blades: 3,
+    detail: "A white centre framed by a slim gold ring and a gold button.",
+  },
+  {
+    page: 24,
+    slug: "deluxe-1021",
+    name: "Deluxe 1021",
+    finish: "White & silver",
+    family: "ceiling",
+    blades: 3,
+    detail: "A stepped white motor cover with delicate silver rings.",
+  },
+  {
+    page: 25,
+    slug: "gm-1016",
+    name: "GM 1016",
+    finish: "Ivory & walnut",
+    family: "ceiling",
+    blades: 3,
+    detail: "Wood grain vents and a fluted brown centre with gold trim.",
+    size: "36 inches",
+  },
+  {
+    page: 26,
+    slug: "pedestal",
+    name: "Pedestal Fan",
+    finish: "Black & yellow",
     family: "pedestal",
-    tagline: "Height you set. Air you aim.",
-    description: "A steady stand, a wide oscillation and a copper motor that keeps going through the afternoon.",
-    finishes: ["graphite", "off-white"],
-    image: "pedestalRoom",
-    sweep: "24\"",
-    specs: specs({ Sweep: "24\"", Motor: "Copper, wound in-house" }),
-    featured: true,
+    blades: 4,
+    detail: "A freestanding fan with a full wire guard, a round base and four yellow blades.",
   },
   {
-    slug: "bracket-wall-18",
-    name: "Bracket Wall 18\"",
+    page: 27,
+    slug: "mega-bracket",
+    name: "Mega Bracket Fan",
+    finish: "Black",
     family: "bracket",
-    tagline: "High on the wall, wide across the room.",
-    description: "For kitchens, shops and corridors where floor space is short and the air has to reach every corner.",
-    finishes: ["off-white", "graphite"],
-    image: "wallFan",
-    sweep: "18\"",
-    specs: specs({ Sweep: "18\"", Motor: "Copper, wound in-house" }),
-    featured: true,
+    blades: 4,
+    detail: "A wall-mounted fan with a black wire guard, four blades and a gold centre badge.",
   },
   {
-    slug: "table-breeze-16",
-    name: "Table Breeze 16\"",
-    family: "table",
-    tagline: "Close, quiet, steady.",
-    description: "A compact fan for the desk, the counter or the bedside table.",
-    finishes: ["mist-silver", "ink"],
-    image: "tableFan",
-    sweep: "16\"",
-    specs: specs({ Sweep: "16\"", Motor: "Copper, wound in-house" }),
-    featured: true,
-  },
-  {
-    slug: "exhaust-clear-10",
-    name: "Exhaust Clear 10\"",
+    page: 28,
+    slug: "exhaust-plastic",
+    name: "Plastic Exhaust",
+    finish: "White plastic",
     family: "exhaust",
-    tagline: "Heat out. Fresh air in.",
-    description: "Pulls steam, smoke and heat out of kitchens and bathrooms.",
-    finishes: ["off-white"],
-    image: "exhaust",
-    sweep: "10\"",
-    specs: specs({ Sweep: "10\"", Motor: "Copper, wound in-house" }),
-    featured: true,
+    blades: 0,
+    detail: "A square white grille covers the impeller, available in three opening sizes.",
+    size: "8, 10 or 12 inches",
   },
   {
-    slug: "louver-box-14",
-    name: "Louver Box 14\"",
-    family: "box",
-    tagline: "Rotating louvers, room-wide sweep.",
-    description: "A box fan whose louvers turn so the air crosses the whole room.",
-    finishes: ["off-white", "mist-silver"],
-    image: "boxFan",
-    sweep: "14\"",
-    specs: specs({ Sweep: "14\"", Motor: "Copper, wound in-house" }),
-    featured: true,
-  },
-  {
-    slug: "circomatic-ring-18",
-    name: "Circomatic Ring 18\"",
-    family: "circomatic",
-    tagline: "Turns a full circle overhead.",
-    description: "Mounted on the ceiling, it rotates through 360° so every seat gets the air.",
-    finishes: ["off-white", "graphite"],
-    image: "circomatic",
-    sweep: "18\"",
-    specs: specs({ Sweep: "18\"", Motor: "Copper, wound in-house" }),
-    featured: true,
-  },
-  {
-    slug: "flush-56",
-    name: "Flush 56\"",
-    family: "false-ceiling",
-    tagline: "Flat to the ceiling. Full sweep.",
-    description: "A flush-mounted fan for offices and rooms with low or false ceilings.",
-    finishes: ["off-white", "pearl-ivory"],
-    image: "falseCeiling",
-    sweep: "56\"",
-    specs: specs({ Sweep: "56\" (1400 mm)", Motor: "Copper, wound in-house" }),
-  },
-  {
-    slug: "royal-classic-48",
-    name: "Royal Classic 48\"",
-    family: "ceiling",
-    tagline: "The Royal motor, a smaller room.",
-    description: "The same copper motor as the Royal Deluxe, sized for bedrooms and small lounges.",
-    finishes: ["off-white", "antique-copper", "graphite"],
-    image: "ceilingBedroom",
-    sweep: "48\"",
-    specs: specs({ Sweep: "48\" (1200 mm)", Motor: "Full copper, wound in-house" }),
-  },
-  {
-    slug: "pedestal-compact-18",
-    name: "Pedestal Compact 18\"",
-    family: "pedestal",
-    tagline: "Light enough to carry room to room.",
-    description: "A lighter pedestal for bedrooms and study corners.",
-    finishes: ["off-white", "mist-silver"],
-    image: "pedestalRoom",
-    sweep: "18\"",
-    specs: specs({ Sweep: "18\"", Motor: "Copper, wound in-house" }),
-  },
-  {
-    slug: "exhaust-duty-12",
-    name: "Exhaust Duty 12\"",
+    page: 29,
+    slug: "exhaust-metal",
+    name: "Metal Exhaust",
+    finish: "Metal & red",
     family: "exhaust",
-    tagline: "For bigger kitchens and workshops.",
-    description: "A heavier exhaust for spaces that run hot all day.",
-    finishes: ["graphite", "off-white"],
-    image: "exhaust",
-    sweep: "12\"",
-    specs: specs({ Sweep: "12\"", Motor: "Copper, wound in-house" }),
+    blades: 4,
+    detail: "A galvanised frame surrounds the exposed four-blade red impeller.",
+  },
+  {
+    page: 30,
+    slug: "gm-1600",
+    name: "GM-1600 Washer",
+    finish: "White & red",
+    family: "laundry",
+    blades: 0,
+    detail: "A top-loading washing machine with a red lid and two controls on a raised panel.",
+  },
+  {
+    page: 31,
+    slug: "gm-1610",
+    name: "GM-1610 Dryer",
+    finish: "White & blue",
+    family: "laundry",
+    blades: 0,
+    detail: "A separate top-loading dryer with a blue lid and two rotary controls.",
+  },
+  {
+    page: 32,
+    slug: "madhani",
+    name: "Madhani",
+    finish: "Silver",
+    family: "madhani",
+    blades: 0,
+    detail: "A stainless-look cylindrical churn with a carry handle and an open wire stand.",
   },
 ];
-
-export const familyById = (id: FamilyId) => FAMILIES.find((f) => f.id === id)!;
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
-/** Featured fans, ordered so no two neighbours share a family (a carousel should show range). */
-export const featuredProducts = () => {
-  const pool = PRODUCTS.filter((p) => p.featured);
-  const out: Product[] = [];
-  while (pool.length) {
-    const prev = out[out.length - 1]?.family;
-    const i = pool.findIndex((p) => p.family !== prev);
-    out.push(pool.splice(i === -1 ? 0 : i, 1)[0]);
-  }
-  return out;
-};
-export const relatedProducts = (p: Product, n = 3) =>
-  [...PRODUCTS.filter((q) => q.slug !== p.slug && q.family === p.family), ...PRODUCTS.filter((q) => q.slug !== p.slug && q.family !== p.family)].slice(0, n);
+export const familyById = (id: FamilyId) => FAMILIES.find((f) => f.id === id)!;
+export const imageFor = (p: Product) => "/catalog/" + p.slug + ".webp";
+export const specList = (p: Product) => [
+  ["Category", familyById(p.family).name],
+  ["Finish", p.finish],
+  ...(p.blades ? [["Blades", String(p.blades)]] : []),
+  ...(p.size ? [[p.family === "ceiling" ? "Sweep" : "Sizes", p.size]] : []),
+  ...(p.family === "ceiling"
+    ? [
+        ["Rated power", "30 W"],
+        ["Motor", "BLDC inverter"],
+        ["Control", "Remote"],
+      ]
+    : []),
+  ...(["bracket", "pedestal"].includes(p.family) ? [["Motor", "Heavy duty"]] : []),
+  ["Catalogue", "2027 / p. " + p.page],
+];

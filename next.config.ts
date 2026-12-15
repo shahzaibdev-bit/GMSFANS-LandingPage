@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // lets a verification build run beside the dev server (NEXT_DIST_DIR=.next-build)
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  devIndicators: false,
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -11,7 +12,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ["three", "@react-three/drei", "motion"],
+    optimizePackageImports: ["motion", "lucide-react"],
   },
 };
 

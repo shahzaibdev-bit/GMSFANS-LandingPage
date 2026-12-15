@@ -10,25 +10,21 @@ const out = root + "finish/";
 mkdirSync(out, { recursive: true });
 
 const SECTIONS = {
-  manifesto: 'section[aria-label="What we believe"]',
-  process: 'section[aria-labelledby="process-title"]',
-  numbers: 'section[aria-labelledby="numbers-title"]',
-  featured: 'section[aria-labelledby="featured-title"]',
-  families: 'section[aria-labelledby="families-title"]',
-  why: 'section[aria-labelledby="why-title"]',
-  marquee: 'section[aria-label^="Pure copper"]',
-  dealers: 'section[aria-labelledby="dealers-title"]',
-  testimonials: 'section[aria-labelledby="t-title"]',
-  contact: "section#contact",
+  hero: ".hero",
+  range: ".range",
+  craft: ".making",
+  guide: ".guide",
+  comparison: ".comparison",
+  supply: ".supply",
   footer: "footer",
 };
-const PAGES = ["/products", "/products/royal-deluxe-56", "/process", "/about", "/dealers", "/contact"];
+const PAGES = ["/products", "/products/gm-1010", "/process", "/about", "/contact"];
 const VIEWS = [
   { name: "desktop", w: 1440, h: 900 },
   { name: "mobile", w: 390, h: 844 },
 ];
 
-const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch();
 const errs = [];
 for (const v of VIEWS) {
   const p = await b.newPage({ viewport: { width: v.w, height: v.h } });
@@ -44,11 +40,10 @@ for (const v of VIEWS) {
       errs.push(`${v.w}: missing section ${n}`);
       continue;
     }
-    // Process is pinned: show it a third of the way through its scrub.
-    const offset = n === "process" ? 0.33 : 0;
-    await loc.evaluate((el, o) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60 + el.offsetHeight * o), offset);
+
+    await loc.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60));
     await p.waitForTimeout(400);
-    await loc.evaluate((el, o) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 20 + el.offsetHeight * o), offset);
+    await loc.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 20));
     await p.waitForTimeout(2200);
     await p.screenshot({ path: `${out}${n}-${v.w}.png` });
   }

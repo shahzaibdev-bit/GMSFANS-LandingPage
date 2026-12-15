@@ -3,7 +3,7 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 const base = process.argv[2] ?? "http://localhost:3100";
-const routes = ["/", "/products", "/products/royal-deluxe-56", "/products/exhaust-clear-10", "/process", "/about", "/dealers", "/contact"];
+const routes = ["/", "/products", "/products/gm-1010", "/products/exhaust-plastic", "/process", "/about", "/contact"];
 const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 let fails = 0;
 for (const w of [390, 1440]) {
