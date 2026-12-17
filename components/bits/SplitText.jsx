@@ -22,6 +22,8 @@ const waveEase = t => 1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2);
 
 const getEffect = (effect, em) => {
   switch (effect) {
+    case 'slide':
+      return { from: { yPercent: 115 }, to: { yPercent: 0 }, ease: 'power3.out' };
     case 'fade':
       return { from: { opacity: 0 }, to: { opacity: 1 }, ease: 'power2.inOut' };
     case 'blur':

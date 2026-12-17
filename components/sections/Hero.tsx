@@ -1,73 +1,105 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import { Action } from "../ui/Actions";
 import { useLenis } from "../shell/SmoothScroll";
-import SplitText from "../bits/SplitText";
+import { useOpening } from "../shell/Opening";
+import { FanViewer } from "./FanViewer";
 import Antigravity from "../bits/Antigravity";
+
+function HeroLetters({ word }: { word: string }) {
+  return Array.from(word, (letter, i) => (
+    <span className="heroLetter" key={i}>
+      <span>{letter}</span>
+    </span>
+  ));
+}
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const film = useRef<HTMLVideoElement>(null);
   const lenis = useLenis();
-  useEffect(() => {
-    const video = film.current!;
-    const root = ref.current!;
-    const media = matchMedia("(prefers-reduced-motion:reduce)");
-    let visible = true;
-    function sync() {
-      if (!visible || document.hidden || media.matches || document.querySelector("dialog[open]")) {
-        video.pause();
-        return;
-      }
-      video.play().catch(() => {});
-    }
-    const observer = new IntersectionObserver(([s]) => {
-      visible = s.isIntersecting;
-      sync();
-    });
-    observer.observe(root);
-    sync();
-    const menu = document.querySelector("dialog");
-    const menuWatch = new MutationObserver(sync);
-    if (menu) menuWatch.observe(menu, { attributes: true, attributeFilter: ["open"] });
-    media.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
+  const opening = useOpening();
+  useLayoutEffect(() => {
+    if (opening || scrollY > 0) return;
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion:no-preference)", () => {
-      const scope = gsap.context(() => {
-        gsap.from(".heroMeta,.heroCopy>.lead,.heroActions,.heroBase", {
-          y: 24,
-          opacity: 0,
-          stagger: 0.12,
-          duration: 0.85,
-          delay: 0.14,
-          ease: "power3.out",
-        });
-      }, root);
-      return () => scope.revert();
-    });
+    mm.add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+        timeline
+          .from(".heroMeta span", { y: 12, opacity: 0, duration: 0.65, stagger: 0.08 }, 0.24)
+          .from(
+            ".heroCaps .heroLetter",
+            {
+              yPercent: 108,
+              duration: 0.88,
+              stagger: 0.043,
+              ease: "expo.out",
+              clearProps: "transform",
+            },
+            0.19,
+          )
+          .from(
+            ".heroScript",
+            {
+              yPercent: 74,
+              xPercent: -8,
+              opacity: 0,
+              duration: 0.96,
+              clearProps: "transform,opacity",
+            },
+            0.36,
+          )
+          .fromTo(
+            ".studioFrame",
+            {
+              scale: 0.76,
+              xPercent: 7,
+              yPercent: 9,
+              opacity: 0,
+              clipPath: "inset(0% 0% 100% 0%)",
+            },
+            {
+              scale: 1,
+              xPercent: 0,
+              yPercent: 0,
+              opacity: 1,
+              duration: 1.22,
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "power3.inOut",
+              clearProps: "transform,opacity,clipPath",
+            },
+            0.04,
+          )
+          .from(
+            ".lead, .heroActions > div, .heroBase > *",
+            { y: 22, opacity: 0, duration: 0.74, stagger: 0.075, clearProps: "transform,opacity" },
+            0.4,
+          );
+        const settle = () => timeline.progress(1);
+        window.addEventListener("scroll", settle, { once: true, passive: true });
+        return () => window.removeEventListener("scroll", settle);
+      },
+      ref,
+    );
+    return () => mm.revert();
+  }, [opening]);
+  useEffect(() => {
+    const root = ref.current!;
+    const mm = gsap.matchMedia();
     mm.add(
       "(prefers-reduced-motion:no-preference) and (pointer:fine) and (min-width:721px) and (min-height:541px) and (min-aspect-ratio: 1/1)",
       () => {
         gsap
-          .timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.4 } })
-          .to(root.querySelector(".studio"), { yPercent: 9, scale: 1.04, ease: "none" }, 0)
-          .to(
-            root.querySelectorAll(".heroCopy h1, .heroCopy .lead"),
-            { yPercent: -14, opacity: 0, ease: "power1.in" },
-            0,
-          );
+          .timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.32 } })
+          .to(root.querySelector(".studio"), { yPercent: 7, scale: 1.045, ease: "none" }, 0)
+          .to(root.querySelectorAll(".heroCopy"), { yPercent: -14, opacity: 0, ease: "power1.in" }, 0);
       },
     );
     return () => {
       mm.revert();
-      observer.disconnect();
-      menuWatch.disconnect();
-      media.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
     };
   }, []);
   function scroll() {
@@ -105,9 +137,13 @@ export function Hero() {
         <div className="heroStage">
           <div className="heroCopy">
             <h1 aria-label="Ceiling fans">
-              <SplitText tag="span" text="CEILING" textAlign="left" trigger="load" duration={1.1} delay={48} />
-              <em>
-                <SplitText tag="span" text="Fans" textAlign="left" trigger="load" duration={1.35} delay={66} />
+              <span className="heroCaps" aria-hidden="true">
+                <HeroLetters word="CEILING" />
+              </span>
+              <em aria-hidden="true">
+                <span className="heroScript">
+                  <HeroLetters word="Fans" />
+                </span>
               </em>
             </h1>
             <p className="lead">
@@ -120,19 +156,7 @@ export function Hero() {
               </Action>
             </div>
           </div>
-          <div className="studio">
-            <video
-              ref={film}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              aria-label="Supreme 1020 in motion with white blades and walnut centre"
-              src="/supreme-1020.mp4"
-            />
-          </div>
+          <FanViewer />
         </div>
         <div className="heroBase">
           <button className="scrollCue" onClick={scroll}>

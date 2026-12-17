@@ -1,4 +1,4 @@
-"""Render the GMS studio loop with Blender in background mode."""
+"""Render the GMS loop, or export its model with blender -b -P scripts/studio.py -- web."""
 import bpy, sys, math, os
 from mathutils import Vector, Quaternion
 from math import pi, sin, cos
@@ -11,10 +11,11 @@ args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 folder=Path.cwd()/'.impeccable/review/supreme'
 folder.mkdir(parents=True,exist_ok=True)
 prefs=bpy.context.preferences.addons['cycles'].preferences
-prefs.compute_device_type='CUDA'
-prefs.get_devices()
-for device in prefs.devices:
-    device.use=device.type=='CUDA'
+if 'web' not in args:
+    prefs.compute_device_type='CUDA'
+    prefs.get_devices()
+    for device in prefs.devices:
+        device.use=device.type=='CUDA'
 scene.cycles.device='GPU' if 'cpu' not in args else 'CPU'
 scene.cycles.samples=5
 scene.render.film_transparent=True
@@ -60,7 +61,7 @@ def empty(name):
 hub=empty('Stationary spindle')
 wheel=empty('Rotor')
 def profile(name,points,m,parent=None):
-    n=192
+    n=96 if 'web' in args else 192
     verts=[(r*cos(a*2*pi/n),r*sin(a*2*pi/n),z) for r,z in points for a in range(n)]
     faces=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(points)-1) for i in range(n)]
     mesh=bpy.data.meshes.new(name)
@@ -168,5 +169,14 @@ def frame(i):
     point(fill,(1.55*cos(a),-2,-4))
     scene.render.filepath=str(folder/('%04d.png'%i))
     bpy.ops.render.render(write_still=True)
-for i in ([0,48,96,144] if 'preview' in args else range(N)):
-    frame(i)
+if 'web' in args:
+    # Keep the spindle and rotor separate. The viewer recreates frame() in real time.
+    bpy.ops.export_scene.gltf(
+        filepath=str(Path.cwd()/'public/supreme-1020.glb'),
+        export_format='GLB', export_apply=True, export_animations=False,
+        export_lights=False, export_cameras=False, export_texcoords=False,
+        export_materials='EXPORT', export_yup=True,
+    )
+else:
+    for i in ([0,48,96,144] if 'preview' in args else range(N)):
+        frame(i)

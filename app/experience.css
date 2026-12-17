@@ -631,7 +631,6 @@ input::placeholder {
   padding-block: clamp(5px, 0.7vw, 15px);
 }
 .btn,
-.locate a,
 .more,
 .tabs button,
 .filters a,
@@ -647,13 +646,7 @@ input::placeholder {
 }
 @media (min-width: 1800px) {
   .heroInner {
-    min-height: 100svh;
-  }
-  .hero h1 {
-    font-size: min(14vw, 20svh, 300px);
-  }
-  .heroStage {
-    padding-block: min(3.5vw, 5svh);
+    min-height: calc(100svh - var(--nav) - 1px);
   }
 }
 @media (max-width: 1100px) {
@@ -712,7 +705,7 @@ input::placeholder {
   }
 
   .hero h1 {
-    font-size: min(14.6vw, 22svh);
+    font-size: min(16.8vw, 24svh);
   }
   .heroActions .btn {
     padding: 1em;
@@ -761,26 +754,9 @@ input::placeholder {
   .mastInner {
     gap: 10px;
   }
-  .mast > .mastInner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-  }
-  .mast .hamburger > span:last-child {
-    display: none;
-  }
-  .bars {
-    width: 26px;
-  }
-  .locate {
-    justify-self: end;
-  }
-  .locate a {
-    font-size: 12px;
-    gap: 3px;
-    padding: 11px 14px;
-  }
-  .locate svg {
-    display: none;
+  .hamburger {
+    width: 7.5em;
+    gap: 0.72em;
   }
   .logo {
     gap: 5px;
@@ -1040,7 +1016,7 @@ input::placeholder {
 /* Stack the film between the title and copy on portrait tablets, too. */
 @media (max-width: 720px), (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .heroInner {
-    min-height: 100svh;
+    min-height: calc(100svh - var(--nav) - 1px);
   }
   .heroMeta span + span {
     display: none;
@@ -1065,14 +1041,15 @@ input::placeholder {
   .hero h1 {
     display: flex;
     align-items: baseline;
-    gap: 0.24em;
-    font-size: min(19vw, 17svh);
+    gap: 0.21em;
+    font-size: min(18.3vw, 17svh);
     line-height: 1;
     white-space: nowrap;
     justify-content: flex-start;
   }
   .hero h1 em {
-    font-size: 1.21em;
+    font-size: 1em;
+    transform: none;
     margin: 0;
     line-height: 1;
   }
@@ -1085,7 +1062,7 @@ input::placeholder {
     margin-inline: -5%;
     grid-row: 2;
   }
-  .studio video {
+  .studioFrame {
     width: 100%;
     height: 135%;
   }
@@ -1177,7 +1154,7 @@ input::placeholder {
     padding-block: 3svh;
   }
   .hero h1 {
-    font-size: min(14vw, 21svh);
+    font-size: min(16.15vw, 23.1svh);
   }
   .heroMeta,
   .heroBase {
@@ -1186,6 +1163,93 @@ input::placeholder {
   .hero .lead {
     margin-block: 0.8em 1.1em;
     font-size: clamp(16px, 2.45svh, 20px);
+  }
+}
+/* Align the copy and film with the outer edges of the desktop header. */
+@media (min-width: 1101px) and (min-height: 601px) {
+  .wrap.heroInner,
+  .wrap.mastInner,
+  .wrap.menuShell {
+    width: min(calc(100% - 2 * var(--gutter)), 2240px);
+  }
+  .heroStage {
+    container-type: inline-size;
+    padding-block: 1.55svh;
+  }
+  .heroMeta {
+    padding-block: min(1.4vw, 1.3svh);
+  }
+  .heroBase {
+    padding-block: clamp(0px, 4svh - 34px, 15px);
+  }
+  .hero h1 {
+    width: max-content;
+    font-size: min(17.65cqw, 28.9svh, 34svh - 42px);
+    /* Let the spacing open up on wide, short screens without stretching the glyphs. */
+    letter-spacing: clamp(-0.022em, 5cqw - 0.31em, 0.043em);
+    font-synthesis: none;
+    text-rendering: geometricPrecision;
+  }
+  .heroCaps {
+    line-height: 0.94;
+    padding-block: 0.07em 0.015em;
+    margin-top: -0.035em;
+    -webkit-text-stroke: 0;
+    -webkit-font-smoothing: auto;
+    text-rendering: auto;
+  }
+  .hero h1 em {
+    transform: none;
+    font-size: 1.135em;
+    line-height: 0.84;
+    letter-spacing: -0.04em;
+    margin: 0 0 -0.014em clamp(0.24em, 8cqw - 0.17em, 0.36em);
+  }
+  .hero .lead {
+    font-size: clamp(18px, min(1.65cqw, 3svh), 32px);
+    line-height: 1.32;
+    margin-block: 0.45em 0.86em;
+    max-width: 28em;
+  }
+  .heroActions .btn {
+    font-size: clamp(15px, min(1.28cqw, 2.44svh), 24px);
+    padding: 1em 1.8em;
+  }
+  .studio {
+    width: 56%;
+    right: -2.7%;
+  }
+  .studioFrame {
+    height: 130%;
+    translate: 0 4.5%;
+  }
+}
+@media (min-width: 1101px) and (min-height: 601px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Only the glyph moves. Its stationary wrapper keeps the hit area stable. */
+  .heroLetter,
+  .heroLetter > span {
+    display: inline-block;
+  }
+  .heroLetter > span {
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(0.25, 1.35, 0.5, 1);
+  }
+  .heroLetter:hover > span {
+    transform: translateY(-0.055em);
+    transform: translateY(round(nearest, -0.055em, 1px));
+    transition: transform 320ms cubic-bezier(0.2, 1.65, 0.36, 1);
+  }
+  /* Match the hit area to the italic slant without skewing the lettering. */
+  .heroScript .heroLetter {
+    position: relative;
+    pointer-events: none;
+  }
+  .heroScript .heroLetter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: skewX(-16deg);
+    pointer-events: auto;
   }
 }
 /* Short, wide screens have room for the film alongside a single-line title. */
@@ -1216,12 +1280,13 @@ input::placeholder {
     display: flex;
     align-items: baseline;
     gap: 0.2em;
-    font-size: min(10.3vw, 20svh);
+    font-size: min(10vw, 20svh);
     line-height: 1;
   }
   .hero h1 em {
     margin: 0;
-    font-size: 1.18em;
+    font-size: 1em;
+    transform: none;
     line-height: 1;
   }
   .studio {
@@ -1231,7 +1296,7 @@ input::placeholder {
     min-height: 0;
     margin: 0;
   }
-  .studio video {
+  .studioFrame {
     height: 120%;
   }
   .hero .lead {
@@ -1323,13 +1388,6 @@ input::placeholder {
   }
   .heroActions svg {
     display: none;
-  }
-  .mastInner .logo small {
-    display: none;
-  }
-  .locate a {
-    font-size: 11px;
-    padding: 11px;
   }
   .legal span {
     max-width: 47%;

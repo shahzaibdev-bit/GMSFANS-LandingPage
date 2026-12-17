@@ -53,22 +53,31 @@ const arbitrate = () => {
 };
 
 const attach = () => {
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      arbitrate();
+    });
+  };
   const onPointerMove = event => {
     if (event.pointerType === 'touch') return;
     field.pointer = { x: event.clientX, y: event.clientY };
-    arbitrate();
+    schedule();
   };
   const onLeave = () => {
     field.pointer = null;
     arbitrate();
   };
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('scroll', arbitrate, { passive: true, capture: true });
+  window.addEventListener('scroll', schedule, { passive: true, capture: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
   window.addEventListener('blur', onLeave);
   return () => {
     window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('scroll', arbitrate, { capture: true });
+    cancelAnimationFrame(frame);
+    window.removeEventListener('scroll', schedule, { capture: true });
     document.documentElement.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('blur', onLeave);
   };

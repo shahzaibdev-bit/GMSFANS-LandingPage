@@ -95,25 +95,55 @@ export function Experience({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!pointer) return;
     const circle = document.querySelector(".pointerRing")!;
-    const x = gsap.quickTo(circle, "x", { duration: 0.23, ease: "power3.out" }),
-      y = gsap.quickTo(circle, "y", { duration: 0.23, ease: "power3.out" });
-    function move(e: PointerEvent) {
-      x(e.clientX);
-      y(e.clientY);
-      circle.classList.add("seen");
-      const node = e.target as Element;
+    const x = gsap.quickTo(circle, "x", { duration: 0.19, ease: "power2.out" });
+    const y = gsap.quickTo(circle, "y", { duration: 0.19, ease: "power2.out" });
+    let last: Element | null = null;
+    let px = 0,
+      py = 0,
+      frame = 0;
+    function update() {
+      frame = 0;
+      const node = document.elementFromPoint(px, py);
+      if (!node || node === last) return;
+      last = node;
       circle.classList.toggle("view", !!node.closest(".productLink"));
       circle.classList.toggle("over", !!node.closest("a,button,summary"));
-      circle.classList.toggle("hide", !!node.closest(".cursor-target,textarea,input,select,dialog"));
+      circle.classList.toggle("light", !!node.closest(".hero,.guide,.dark,.plate,.stageImage"));
+      circle.classList.toggle("hide", !!node.closest(".opening,.cursor-target,textarea,input,select,dialog"));
     }
-    const leave = () => circle.classList.remove("seen", "view", "over");
-    leave();
-    window.addEventListener("pointermove", move);
-    window.addEventListener("scroll", leave, { passive: true });
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function move(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      px = e.clientX;
+      py = e.clientY;
+      if (!circle.classList.contains("seen")) {
+        x(px, px);
+        y(py, py);
+        circle.classList.add("seen");
+      } else {
+        x(px);
+        y(py);
+      }
+      schedule();
+    }
+    const leave = () => {
+      last = null;
+      circle.classList.remove("seen");
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("blur", leave);
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", leave);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("blur", leave);
+      cancelAnimationFrame(frame);
+      x.tween.kill();
+      y.tween.kill();
+      leave();
       document.documentElement.removeEventListener("pointerleave", leave);
     };
   }, [pointer, pathname]);
@@ -138,18 +168,19 @@ export function Experience({ children }: { children: React.ReactNode }) {
         <>
           <div className="cursorField" aria-hidden>
             <SwarmCursor
-              count={13}
-              size={1.3}
-              color="#CB162B"
+              count={7}
+              size={1.1}
+              color="#FAF9F6"
               accentColor="#FAF9F6"
-              targets=".cursor-target"
-              spread={21}
+              targets=""
+              activeSelector=".hero"
+              spread={16}
               speed={1.2}
               swirl={0.3}
               idle="hide"
               intro={false}
               dpr={1}
-              trail={0.34}
+              trail={0.22}
               clickEffect="none"
             >
               {null}
@@ -164,6 +195,8 @@ export function Experience({ children }: { children: React.ReactNode }) {
             blendMode="normal"
             dotSize={0}
             cornerSize={16}
+            hoverDuration={0.24}
+            parallaxOn={false}
             thickness={2}
             padding={5}
             showLabel={false}

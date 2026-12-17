@@ -147,7 +147,6 @@ small,
 .tileLabel small,
 .more,
 .btn,
-.locate a,
 .circle,
 .logo,
 .hamburger,
@@ -189,7 +188,6 @@ small,
   border-color: var(--red);
 }
 .btn,
-.locate a,
 .more {
   position: relative;
   isolation: isolate;
@@ -213,7 +211,7 @@ small,
   color: var(--paper);
 }
 .spotlight-card.blackBtn,
-.spotlight-card.locate {
+.spotlight-card.menuButton {
   padding: 0;
   border-radius: 60px;
   color: var(--paper);
@@ -222,8 +220,7 @@ small,
   vertical-align: middle;
   box-shadow: none;
 }
-.blackBtn .btn,
-.locate a {
+.blackBtn .btn {
   background: transparent;
   color: var(--paper);
 }
@@ -266,7 +263,6 @@ small,
   transform: translateY(-100%);
 }
 .btn:hover svg,
-.locate:hover svg,
 .more:hover svg {
   animation: travel 0.54s var(--ease);
 }
@@ -306,30 +302,20 @@ small,
     background-color 0.4s,
     color 0.4s;
 }
-.mast.overlay {
-  position: absolute;
-  inset: 0 0 auto;
-  background: transparent;
-  color: var(--paper);
-  border-color: transparent;
-}
-.mast.overlay.floating {
-  position: fixed;
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--stroke);
-  animation: showBar 0.5s var(--ease);
-}
-@keyframes showBar {
-  from {
-    transform: translateY(-100%);
-  }
-}
 .mastInner {
   height: var(--nav);
   display: flex;
   align-items: center;
   gap: clamp(18px, 2.3vw, 55px);
+}
+@media (min-width: 901px) {
+  .mast > .mastInner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .mastInner > :last-child {
+    justify-self: end;
+  }
 }
 .mastInner nav {
   display: flex;
@@ -383,35 +369,71 @@ small,
   margin-top: 0.45em;
   letter-spacing: 0.055em;
 }
+.menuButton:has(:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
 .hamburger {
-  min-width: 44px;
-  gap: 11px;
-  font-size: 14px;
-  font-weight: 600;
-  height: 44px;
+  justify-content: center;
+  gap: 0.85em;
+  font: 600 clamp(14px, 1.12vw, 19px)/1.25 var(--sans);
+  width: 8.2em;
+  height: clamp(44px, 3.6vw, 60px);
+  border-radius: inherit;
+  color: var(--paper);
 }
 .bars {
   display: grid;
-  width: 29px;
-  gap: 5px;
+  width: 1.45em;
+  gap: 4px;
+  transition: transform 0.5s var(--ease);
 }
 .bars i {
-  height: 1.5px;
+  height: 2px;
+  border-radius: 2px;
   background: currentColor;
-  transition: width 0.5s var(--ease);
-  width: 100%;
+  transform-origin: left;
+  transition: transform 0.42s var(--ease);
 }
 .bars i:nth-child(2) {
-  width: 78%;
+  transform: scaleX(0.78);
+  transition-delay: 0.05s;
 }
 .bars i:last-child {
-  width: 58%;
+  transform: scaleX(0.58);
+  transition-delay: 0.1s;
 }
-.hamburger:hover i {
-  width: 100%;
+.menuPanel .bars i {
+  transform-origin: center;
+  transition-delay: 0s;
 }
-.locate a {
-  padding: 0.97em 1.45em;
+.menuPanel[open] .bars i {
+  animation: crossBars 0.46s var(--ease) both;
+}
+.menuPanel .bars i:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+.menuPanel .bars i:nth-child(2) {
+  transform: scaleX(0);
+}
+.menuPanel .bars i:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+@keyframes crossBars {
+  from {
+    transform: none;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hamburger:hover .rollLabel span {
+    transform: translateY(-100%);
+  }
+  .mast .hamburger:hover i {
+    transform: scaleX(1);
+  }
+  .menuPanel .hamburger:hover .bars {
+    transform: rotate(90deg);
+  }
 }
 .menuPanel,
 .zoom {
@@ -468,8 +490,7 @@ dialog::backdrop {
   align-self: flex-start;
   margin-top: 1em;
 }
-.menuLine:is(:hover, :focus-visible, [aria-current]),
-.menuPanel .hamburger:hover {
+.menuLine:is(:hover, :focus-visible, [aria-current]) {
   color: var(--red);
 }
 .menuLine:hover svg {
@@ -528,8 +549,7 @@ dialog::backdrop {
   isolation: isolate;
 }
 .heroInner {
-  min-height: min(1100px, 100svh);
-  padding-top: var(--nav);
+  min-height: calc(min(1100px, 100svh) - var(--nav) - 1px);
   display: flex;
   flex-direction: column;
 }
@@ -543,7 +563,8 @@ dialog::backdrop {
   border-block-start: 1px solid #faf9f65e;
 }
 .heroMeta {
-  border-block: 1px solid #faf9f65e;
+  border-top: none;
+  border-bottom: 1px solid #faf9f65e;
   font-size: clamp(10px, 0.84vw, 16px);
 }
 .heroMeta span:first-child:before {
@@ -560,7 +581,7 @@ dialog::backdrop {
   position: relative;
   display: flex;
   align-items: center;
-  padding-block: clamp(38px, 3.5vw, 80px);
+  padding-block: clamp(24px, 3.3svh, 72px);
 }
 .heroCopy {
   position: relative;
@@ -568,31 +589,41 @@ dialog::backdrop {
   width: 48%;
 }
 .hero h1 {
-  font-size: clamp(110px, min(13.9vw, 23svh), 290px);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: min(16.15vw, 25svh, 340px);
+  line-height: 1;
+  letter-spacing: -0.017em;
   text-wrap: nowrap;
 }
-.hero h1 .split-parent {
-  vertical-align: top;
-  line-height: 1.16;
-  overflow: visible !important;
-  white-space: nowrap !important;
-  clip-path: inset(-0.12em -0.18em);
+.heroCaps {
+  display: block;
+  width: max-content;
+  overflow: hidden;
+  padding: 0.04em 0.04em 0.06em 0;
+  margin-left: -0.018em;
+  -webkit-text-stroke: 0.008em currentColor;
+}
+.heroCaps .heroLetter,
+.heroScript {
+  display: inline-block;
 }
 .hero h1 em {
   display: block;
-  font-size: 1.11em;
-  letter-spacing: -0.055em;
+  width: max-content;
+  font:
+    italic 500 1.04em/1 "Bodoni Moda",
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
   color: inherit;
-  line-height: 0.86;
-  margin: -0.24em 0 -0.08em 0.41em;
+  margin: -0.115em 0 0 0.32em;
+  transform-origin: left center;
+  transform: scaleX(1.1);
 }
 .lead {
   font-size: clamp(17px, 1.45vw, 29px);
   line-height: 1.4;
-  max-width: 26em;
-  margin: 1.1em 0 1.45em;
+  max-width: 27em;
+  margin: 0.7em 0 1.15em;
 }
 .heroActions {
   gap: 14px;
@@ -620,25 +651,59 @@ dialog::backdrop {
 }
 .studio {
   position: absolute;
-  right: -3%;
-  width: 62%;
+  right: -4.2%;
+  width: 59%;
   top: 0;
   bottom: 0;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.studio video {
+.studioFrame {
   display: block;
   position: absolute;
   max-width: none;
   width: 100%;
   height: 116%;
-  object-fit: contain;
+}
+.studioFrame video {
   mask-image:
     linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent),
     linear-gradient(transparent, #000 2%, #000 98%, transparent);
   mask-composite: intersect;
+}
+.studioFrame :is(video, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.22s ease;
+}
+.studio[data-view="3d"] video,
+.studio[data-view="video"] canvas {
+  opacity: 0;
+}
+.fanInteract {
+  position: absolute;
+  inset: 3% 4%;
+  z-index: 1;
+  border-radius: 12px;
+}
+.studio[data-view="3d"] .fanInteract {
+  pointer-events: auto;
+  touch-action: pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  outline-color: var(--paper);
+}
+.studio[data-view="3d"] .fanInteract:active {
+  cursor: grabbing;
+}
+@media (pointer: coarse) {
+  .fanInteract {
+    inset: 10% 8%;
+  }
 }
 .studio:after {
   content: "";
@@ -687,10 +752,18 @@ dialog::backdrop {
   width: 0;
   height: 0;
   opacity: 0;
+  will-change: transform;
   transition: opacity 0.2s;
 }
 .pointerRing.seen:not(.hide) {
   opacity: 1;
+}
+.pointerRing.light span {
+  border-color: var(--paper);
+  outline-color: transparent;
+}
+body:has(.hero .cursor-target:hover) .target-cursor__corner {
+  border-color: var(--paper);
 }
 .pointerRing span {
   display: grid;
@@ -707,7 +780,12 @@ dialog::backdrop {
   border-radius: 50%;
   font: 600 0 var(--mono);
   text-transform: uppercase;
-  transition: all 0.36s var(--ease);
+  transition:
+    width 0.3s var(--ease),
+    height 0.3s var(--ease),
+    background-color 0.24s,
+    border-color 0.24s,
+    font-size 0.24s;
 }
 .pointerRing.over span {
   width: 48px;
@@ -722,4 +800,97 @@ dialog::backdrop {
   border-color: transparent;
   font-size: 12px;
   letter-spacing: 0.1em;
+}
+
+/* Intro also clears if scripts are slow to hydrate. */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  color: var(--red);
+  background: var(--paper);
+  cursor: pointer;
+  animation: dismissOpening 0.4s 3s forwards;
+}
+@keyframes dismissOpening {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+.openingCenter {
+  width: min(74vw, 82svh, 730px);
+}
+.openingName {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.19em;
+  font: 400 min(14vw, 15.6svh, 140px)/1.24 var(--display);
+  letter-spacing: -0.035em;
+  overflow: hidden;
+  padding-bottom: 0.05em;
+}
+.openingName em {
+  font:
+    italic 500 1.04em/1.24 "Bodoni Moda",
+    Georgia,
+    serif;
+  color: var(--ink);
+  letter-spacing: -0.043em;
+}
+.openingName .split-parent {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+.openingTrack {
+  height: 1px;
+  position: relative;
+  margin-top: clamp(12px, 2vh, 25px);
+  background: #cb162b35;
+}
+.openingTrace,
+.openingRotor {
+  position: absolute;
+  inset: 0;
+}
+.openingTrace {
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.openingRotor img {
+  position: absolute;
+  width: clamp(24px, 2.45vw, 40px);
+  translate: -50% -50%;
+}
+.openingSkip {
+  position: absolute;
+  bottom: max(4svh, 22px);
+  color: var(--ink);
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.openingSkip span:first-child {
+  color: var(--red);
+  margin: 0 0.45em;
+}
+.skipTap {
+  display: none;
+}
+@media (pointer: coarse) {
+  .skipKey {
+    display: none;
+  }
+  .skipTap {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
 }

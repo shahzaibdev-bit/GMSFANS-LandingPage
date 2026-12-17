@@ -60,6 +60,7 @@ const SwarmCursor = ({
   wander = 0.5,
   depth = 0.7,
   targets = "a, button, [data-swarm-target]",
+  activeSelector = "",
   idle = "roam",
   clickEffect = "burst",
   hideCursor = false,
@@ -646,6 +647,10 @@ const SwarmCursor = ({
     };
 
     const onPointerMove = (event) => {
+      if (activeSelector && !event.target.closest?.(activeSelector)) {
+        pointer.inside = false;
+        return;
+      }
       const { x, y, inside } = locate(event);
       pointer.x = x;
       pointer.y = y;

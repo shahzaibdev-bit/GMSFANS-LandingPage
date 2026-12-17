@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const base = process.argv[2] || "http://127.0.0.1:3100";
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 const errors = [];
 try {
   const ctx = await b.newContext({
@@ -67,6 +67,7 @@ try {
     [1024, 1366],
     [1280, 720],
     [1440, 900],
+    [1901, 910],
     [2560, 1080],
   ];
   for (const [width, height] of screens) {
@@ -89,7 +90,26 @@ try {
       ]);
       if (info[0] > 1 || info[1]) errors.push([width, height, r, info]);
       if (r === "/") {
-        const controls = p.locator(".mast .hamburger, .mast .locate a, .heroActions a");
+        assert.equal(await p.locator(".opening").isVisible(), false, "Reduced motion skips the intro");
+        const titleFits = await p.locator(".heroScript").evaluate((word) => {
+          const box = word.getBoundingClientRect();
+          return box.left >= 0 && box.right <= innerWidth;
+        });
+        if (!titleFits) errors.push([width, height, "hero title"]);
+        if (width >= 1101 && height > 600) {
+          const layout = await p.locator(".heroInner").evaluate((hero) => {
+            const bounds = hero.getBoundingClientRect();
+            const title = hero.querySelector(".heroCaps").getBoundingClientRect();
+            const actions = hero.querySelector(".heroActions").getBoundingClientRect();
+            return {
+              inset: actions.left - bounds.left,
+              titleFraction: title.width / bounds.width,
+            };
+          });
+          if (Math.abs(layout.inset) > 1 || layout.titleFraction < 0.42 || layout.titleFraction > 0.48)
+            errors.push([width, height, "desktop hero spacing", layout]);
+        }
+        const controls = p.locator(".mast .logo, .mast .hamburger, .heroActions a");
         const fits = await controls.evaluateAll(
           (nodes) =>
             nodes.length === 4 &&
@@ -105,7 +125,21 @@ try {
             }),
         );
         if (!fits) errors.push([width, height, "hero controls"]);
+        const headerAligned = (header) => {
+          const bounds = header.getBoundingClientRect();
+          const logo = header.querySelector(".logo").getBoundingClientRect();
+          const menu = header.querySelector(".hamburger").getBoundingClientRect();
+          return (
+            Math.abs(logo.left - bounds.left) < 1 &&
+            Math.abs(menu.right - bounds.right) < 1 &&
+            logo.right < menu.left
+          );
+        };
+        assert.ok(await p.locator(".mast .mastInner").evaluate(headerAligned), "Header alignment at " + width);
+        assert.equal(await p.locator('.mast a[href="/contact?role=supply"]').count(), 0);
         await p.getByLabel("Open menu").tap();
+        assert.ok(await p.locator(".menuPanel .mastInner").evaluate(headerAligned), "Menu alignment at " + width);
+        assert.ok(await p.getByLabel("Close menu").evaluate((button) => document.activeElement === button));
         const visible = await p.locator(".menuLine").evaluateAll(
           (links) =>
             links.length === 5 &&
@@ -118,9 +152,9 @@ try {
         await p.getByLabel("Close menu").tap();
         if (width <= 720) {
           await p.getByLabel("First model").selectOption({ label: "GM · Champagne gold" });
-          const [first, second] = await p.locator(".choice .plate").evaluateAll((photos) =>
-            photos.map((photo) => photo.getBoundingClientRect().top),
-          );
+          const [first, second] = await p
+            .locator(".choice .plate")
+            .evaluateAll((photos) => photos.map((photo) => photo.getBoundingClientRect().top));
           if (Math.abs(first - second) > 1) errors.push([width, height, "comparison alignment"]);
         }
       }
@@ -130,11 +164,52 @@ try {
   await ctx.close();
   assert.deepEqual(errors, []);
   const d = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  await d.goto(base);
-  await d.waitForTimeout(2300);
+  await d.goto(base, { waitUntil: "domcontentloaded" });
+  await d.locator(".opening").waitFor({ state: "visible" });
+  await d.locator(".opening").waitFor({ state: "detached", timeout: 5000 });
+  const background = (el) => getComputedStyle(el).backgroundColor;
+  assert.notEqual(await d.locator(".mast").evaluate(background), await d.locator(".hero").evaluate(background));
+  const viewer = d.locator('.studio[data-view="3d"]');
+  await viewer.waitFor();
+  const letters = d.locator(".heroLetter");
+  assert.equal(await letters.count(), 11);
+  for (const index of [0, 1, 7, 8]) {
+    await letters.nth(index).hover();
+    await d.waitForFunction((active) => {
+      const glyphs = document.querySelectorAll(".heroLetter > span");
+      return Array.from(glyphs).every((glyph, i) => {
+        const lift = glyph.parentElement.getBoundingClientRect().top - glyph.getBoundingClientRect().top;
+        return i === active ? lift > 5 : Math.abs(lift) < 0.1;
+      });
+    }, index);
+  }
+  await d.mouse.move(0, 0);
+  const fan = viewer.locator(".fanInteract");
+  assert.equal(await d.locator(".studio button, .fanModes, .fanControls").count(), 0);
+  await d.emulateMedia({ reducedMotion: "reduce" });
+  await d.waitForTimeout(350);
+  const box = await fan.boundingBox();
+  await d.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await d.mouse.down();
+  const before = await fan.screenshot();
+  await d.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 6 });
+  const sideways = await fan.screenshot();
+  await d.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.75, { steps: 6 });
+  const tilted = await fan.screenshot();
+  await d.mouse.up();
+  assert.ok(!before.equals(sideways) && !sideways.equals(tilted), "Fan should turn on both axes");
+  await d.emulateMedia({ reducedMotion: "no-preference" });
+  await d.waitForTimeout(1500);
+  const idle = await fan.screenshot();
+  await d.waitForTimeout(450);
+  assert.ok(!idle.equals(await fan.screenshot()), "Studio motion should resume automatically");
+  assert.ok(await d.locator("video").evaluate((v) => v.paused));
+  await viewer
+    .locator("canvas")
+    .evaluate((el) => el.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
   await d.waitForFunction(() => {
     const v = document.querySelector("video");
-    return v?.currentTime > 0 && v.muted && v.loop && v.videoWidth > 0;
+    return v?.currentTime > 0 && !v.paused && v.muted && v.loop && v.videoWidth > 0;
   });
 
   await d.getByLabel("Open menu").click();
@@ -151,6 +226,18 @@ try {
   await d.getByLabel("First model").selectOption("30");
   assert.equal(await d.locator(".choice .plate").first().getAttribute("href"), "/products/madhani");
   console.log("menu, movie, process, guide and comparison OK");
+  await d.goto(base + "/products");
+  await d.locator(".mast .logo").click();
+  await d.waitForURL(base + "/");
+  await d.locator(".hero").waitFor();
+  await viewer.waitFor();
+  console.log("3D rotation, automatic motion and video fallback OK");
+  assert.equal(await d.locator(".opening").count(), 0, "Internal navigation should not replay the intro");
+  await d.reload({ waitUntil: "domcontentloaded" });
+  await d.locator(".openingName .split-char").first().waitFor({ state: "attached" });
+  await d.keyboard.press("Escape");
+  await d.locator(".opening").waitFor({ state: "detached", timeout: 900 });
+  console.log("home intro, skip, and internal navigation OK");
 } finally {
   await b.close();
 }

@@ -2,10 +2,12 @@ import "@fontsource/anton/latin-400.css";
 import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/bodoni-moda/latin-500-italic.css";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./experience.css";
 import { Experience } from "@/components/shell/Experience";
+import { Opening } from "@/components/shell/Opening";
 import { Nav } from "@/components/shell/Nav";
 import { Footer } from "@/components/sections/Footer";
 import { SmoothScroll } from "@/components/shell/SmoothScroll";
@@ -22,11 +24,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <a className="skip" href="#main">
             Skip to content
           </a>
-          <Experience>
-            <Nav />
-            <main id="main">{children}</main>
-            <Footer />
-          </Experience>
+          <Opening>
+            <Experience>
+              <Nav />
+              <main id="main">{children}</main>
+              <Footer />
+            </Experience>
+          </Opening>
         </SmoothScroll>
       </body>
     </html>

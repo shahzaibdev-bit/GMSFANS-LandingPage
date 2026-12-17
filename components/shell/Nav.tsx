@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { COMPANY } from "@/lib/site";
 import { Logo } from "../ui/Logo";
@@ -20,11 +20,39 @@ export const links = [
   ["/process", "Manufacturing", "smile-1016"],
   ["/contact", "Contact", "gm-1600"],
 ];
+
+function MenuButton({ onClick, expanded }: { onClick: () => void; expanded?: boolean }) {
+  const isTrigger = expanded !== undefined;
+  const label = isTrigger ? "Menu" : "Close";
+  return (
+    <SpotlightCard className="menuButton" spotlightColor="#CB162B" intensity={0.95} proximity={0}>
+      <button
+        type="button"
+        className="hamburger"
+        onClick={onClick}
+        aria-expanded={expanded}
+        aria-haspopup={isTrigger ? "dialog" : undefined}
+        aria-controls={isTrigger ? "menuPanel" : undefined}
+        aria-label={isTrigger ? "Open menu" : "Close menu"}
+      >
+        <span className="bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="rollLabel" aria-hidden="true">
+          <span>{label}</span>
+          <span>{label}</span>
+        </span>
+      </button>
+    </SpotlightCard>
+  );
+}
+
 export function Nav() {
   const path = usePathname();
   const lenis = useLenis();
   const dialog = useRef<HTMLDialogElement>(null);
-  const header = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [opened, setOpen] = useState(false);
   const anim = useRef<gsap.core.Timeline | null>(null);
@@ -40,6 +68,7 @@ export function Nav() {
     setOpen(true);
     el.style.clipPath = "none";
     el.showModal();
+    el.querySelector<HTMLButtonElement>(".hamburger")?.focus({ preventScroll: true });
     lenis?.stop();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     anim.current = gsap
@@ -77,10 +106,6 @@ export function Nav() {
       .to(el, { clipPath: "inset(0 0 100% 0)", duration: 0.45, ease: "power3.inOut" });
   }
   useEffect(() => {
-    const el = header.current!;
-    const onScroll = () => el.classList.toggle("floating", scrollY > 56);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
     const flyout = dialog.current!;
     if (flyout.open) {
       anim.current?.kill();
@@ -88,28 +113,11 @@ export function Nav() {
       lenis?.start();
       setOpen(false);
     }
-    return () => window.removeEventListener("scroll", onScroll);
   }, [path, lenis]);
   return (
     <>
-      <header className={"mast " + (path === "/" ? "overlay" : "")} ref={header} aria-label="GMS Fans">
+      <header className="mast" aria-label="GMS Fans">
         <div className="wrap mastInner">
-          <Magnet padding={18} maxOffset={6} magnetStrength={8}>
-            <button
-              className="hamburger"
-              onClick={open}
-              aria-expanded={opened}
-              aria-controls="menuPanel"
-              aria-label="Open menu"
-            >
-              <span className="bars">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span>Menu</span>
-            </button>
-          </Magnet>
           <Logo />
           <nav aria-label="Quick links">
             {links.slice(1).map(([url, name]) => (
@@ -118,11 +126,9 @@ export function Nav() {
               </Link>
             ))}
           </nav>
-          <SpotlightCard className="locate" spotlightColor="#CB162B" intensity={0.85} proximity={0}>
-            <Link href="/contact?role=supply" className="cursor-target">
-              Get a quote <ArrowUpRight size={17} />
-            </Link>
-          </SpotlightCard>
+          <Magnet padding={14} maxOffset={4} magnetStrength={10} disabled={opened}>
+            <MenuButton expanded={opened} onClick={open} />
+          </Magnet>
         </div>
       </header>
       <dialog
@@ -138,13 +144,10 @@ export function Nav() {
       >
         <div className="wrap menuShell">
           <div className="mastInner">
-            <button className="hamburger" aria-label="Close menu" onClick={() => close()}>
-              <X strokeWidth={1.35} size={30} />
-              Close
-            </button>
             <div onClick={() => close(true)}>
               <Logo />
             </div>
+            <MenuButton onClick={() => close()} />
           </div>
           <div className="menuContent">
             <nav aria-label="Main">
