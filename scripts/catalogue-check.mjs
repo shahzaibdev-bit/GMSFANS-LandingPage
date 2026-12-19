@@ -67,6 +67,8 @@ try {
     [1024, 1366],
     [1280, 720],
     [1440, 900],
+    [1517, 694],
+    [1896, 875],
     [1901, 910],
     [2560, 1080],
   ];
@@ -97,16 +99,24 @@ try {
         });
         if (!titleFits) errors.push([width, height, "hero title"]);
         if (width >= 1101 && height > 600) {
-          const layout = await p.locator(".heroInner").evaluate((hero) => {
+          const layout = await p.locator(".heroStage").evaluate((hero) => {
             const bounds = hero.getBoundingClientRect();
             const title = hero.querySelector(".heroCaps").getBoundingClientRect();
             const actions = hero.querySelector(".heroActions").getBoundingClientRect();
+            const frame = hero.querySelector(".studioFrame").getBoundingClientRect();
             return {
+              centreOffset: (bounds.left + bounds.right - innerWidth) / 2,
+              rotorPosition: ((frame.left + frame.right) / 2 - bounds.left) / bounds.width,
               inset: actions.left - bounds.left,
               titleFraction: title.width / bounds.width,
             };
           });
-          if (Math.abs(layout.inset) > 1 || layout.titleFraction < 0.42 || layout.titleFraction > 0.48)
+          if (
+            Math.abs(layout.centreOffset) > 1 ||
+            Math.abs(layout.inset) > 1 ||
+            layout.rotorPosition < 0.68 || layout.rotorPosition > 0.72 ||
+            layout.titleFraction < 0.42 || layout.titleFraction > 0.54
+          )
             errors.push([width, height, "desktop hero spacing", layout]);
         }
         const controls = p.locator(".mast .logo, .mast .hamburger, .heroActions a");

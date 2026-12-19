@@ -12,6 +12,12 @@ To replace an image use a transparent studio cutout, centred with all edges in f
 
 ## Hero
 
+`public/gm-wood.glb` is the five-blade GM · Walnut model. Its fixed motor and moving rotor share one embedded wood texture. Keep the `Rotor` node, material properties and UVs when re-exporting. The browser draws the eight-second loop with `lib/walnutFan.ts` and handles dragging and idle motion in `components/sections/FanViewer.tsx`.
+
+`public/gm-wood.webp` shows frame 71 of the loop at 24 fps. The transparent VP9 fallback in `public/gm-wood.webm` is only requested if the 3D viewer fails or loses its WebGL context. Both assets use the same camera framing as the canvas so the blades can pass in front of the title.
+
+## Previous Supreme hero
+
 `public/supreme-1020.mp4` is an eight-second silent H.264 loop with 192 frames at 1200 × 1100. The Supreme 1020 silhouette is an interpretation of catalogue page 13. A moving camera, rotating blades and studio lights are rendered offline. The website requires only video playback.
 
 To reproduce on Windows, from the site directory with Blender 5.1 and FFmpeg in PATH, run

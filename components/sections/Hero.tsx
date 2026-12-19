@@ -163,8 +163,8 @@ export function Hero() {
             <ArrowDown size={18} />
             Our story
           </button>
-          <Link href="/products/supreme-1020">
-            Supreme 1020 <ArrowUpRight size={19} />
+          <Link href="/products/gm-wood">
+            GM · Walnut <ArrowUpRight size={19} />
           </Link>
         </div>
       </div>

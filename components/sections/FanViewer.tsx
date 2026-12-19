@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { createFan } from "@/lib/supremeFan";
+import type { createFan } from "@/lib/walnutFan";
 
 type Fan = Awaited<ReturnType<typeof createFan>>;
 const coastSeconds = 0.16;
 const dragResponse = 18;
+// Start on the poster pose, with the left blade crossing the last letter.
+const openingTime = 71 / 24;
 
 export function FanViewer() {
   const film = useRef<HTMLVideoElement>(null);
@@ -21,11 +23,12 @@ export function FanViewer() {
     const { signal } = controller;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let fan: Fan | undefined;
-    let visible = true,
+    let fallbackMode = false,
+      visible = true,
       active = false;
     let frame = 0,
       last = 0,
-      time = 0;
+      time = openingTime;
     let held = -1,
       x = 0,
       y = 0,
@@ -66,7 +69,7 @@ export function FanViewer() {
     }
     function sync() {
       active = visible && !document.hidden && !document.querySelector("dialog[open]");
-      if (fan || !active || motion.matches) video.pause();
+      if (!fallbackMode || !active || motion.matches) video.pause();
       else video.play().catch(() => {});
       if (!active) {
         cancelAnimationFrame(frame);
@@ -157,22 +160,24 @@ export function FanViewer() {
     document.addEventListener("visibilitychange", sync, { signal });
     motion.addEventListener("change", sync, { signal });
 
-    // The film covers loading and remains available if WebGL fails.
+    // Keep the transparent first frame until the mesh is ready. Only download
+    // the matching film if WebGL is unavailable or the context is lost.
     function fallback() {
       if (signal.aborted) return;
       fan?.dispose();
       fan = undefined;
       setReady(false);
-      if (video.readyState && time) video.currentTime = time;
+      fallbackMode = true;
+      video.src = "/gm-wood.webm";
+      if (!motion.matches) video.currentTime = time;
       sync();
     }
     display.addEventListener("webglcontextlost", fallback, { signal });
     async function load() {
-      const { createFan } = await import("@/lib/supremeFan");
+      const { createFan } = await import("@/lib/walnutFan");
       const viewer = await createFan(display, signal);
-      if (signal.aborted) return viewer.dispose();
+      if (signal.aborted || fallbackMode) return viewer.dispose();
       fan = viewer;
-      time = video.currentTime;
       fan.resize();
       fan.draw(time);
       setReady(true);
@@ -195,13 +200,12 @@ export function FanViewer() {
       <div className="studioFrame" aria-hidden="true">
         <video
           ref={film}
-          autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="none"
           disablePictureInPicture
-          src="/supreme-1020.mp4"
+          poster="/gm-wood.webp"
         />
         <canvas ref={canvas} />
       </div>
@@ -212,8 +216,8 @@ export function FanViewer() {
         tabIndex={ready ? 0 : undefined}
         aria-label={
           ready
-            ? "Supreme 1020 fan. Drag or use arrow keys to rotate. Escape resets the view."
-            : "Supreme 1020 ceiling fan"
+            ? "GM Walnut ceiling fan. Drag or use arrow keys to rotate. Escape resets the view."
+            : "GM Walnut five-blade ceiling fan"
         }
       />
     </div>

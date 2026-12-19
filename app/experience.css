@@ -660,7 +660,8 @@ input::placeholder {
     width: 53%;
   }
   .lead {
-    max-width: 23em;
+    max-width: min(23em, 81%);
+    text-wrap: balance;
   }
   .heroActions {
     gap: 10px;
@@ -1013,7 +1014,7 @@ input::placeholder {
     padding-bottom: 12svh;
   }
 }
-/* Stack the film between the title and copy on portrait tablets, too. */
+/* Stack the model between the title and copy on portrait tablets, too. */
 @media (max-width: 720px), (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .heroInner {
     min-height: calc(100svh - var(--nav) - 1px);
@@ -1065,6 +1066,9 @@ input::placeholder {
   .studioFrame {
     width: 100%;
     height: 135%;
+  }
+  .fanInteract {
+    inset-inline: 8%;
   }
   .studio:after {
     bottom: 10%;
@@ -1165,7 +1169,28 @@ input::placeholder {
     font-size: clamp(16px, 2.45svh, 20px);
   }
 }
-/* Align the copy and film with the outer edges of the desktop header. */
+/* Give the upper blade room to pass in front of the second line on tall phones. */
+@media (max-width: 720px) and (max-aspect-ratio: 3/5) {
+  .hero h1 {
+    display: block;
+    font-size: min(31vw, 14svh);
+  }
+  .hero h1 em {
+    margin: -0.1em 0 0 0.14em;
+  }
+  .studio {
+    margin-top: -14vw;
+    min-height: 56vw;
+  }
+}
+@media (max-width: 720px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 3/5) {
+  .studioFrame {
+    width: 90%;
+    height: 115%;
+    translate: 0 6vw;
+  }
+}
+/* Keep the framing rules aligned with the desktop header. */
 @media (min-width: 1101px) and (min-height: 601px) {
   .wrap.heroInner,
   .wrap.mastInner,
@@ -1173,6 +1198,9 @@ input::placeholder {
     width: min(calc(100% - 2 * var(--gutter)), 2240px);
   }
   .heroStage {
+    /* Centre the headline and rotor as one unit when height limits the blade span. */
+    width: min(100%, 168svh);
+    margin-inline: auto;
     container-type: inline-size;
     padding-block: 1.55svh;
   }
@@ -1184,9 +1212,9 @@ input::placeholder {
   }
   .hero h1 {
     width: max-content;
-    font-size: min(17.65cqw, 28.9svh, 34svh - 42px);
+    font-size: min(17.65cqw, 29.35svh, 37svh - 61px);
     /* Let the spacing open up on wide, short screens without stretching the glyphs. */
-    letter-spacing: clamp(-0.022em, 5cqw - 0.31em, 0.043em);
+    letter-spacing: clamp(-0.022em, 4.55vw - 0.31em, 0.035em);
     font-synthesis: none;
     text-rendering: geometricPrecision;
   }
@@ -1203,25 +1231,38 @@ input::placeholder {
     font-size: 1.135em;
     line-height: 0.84;
     letter-spacing: -0.04em;
-    margin: 0 0 -0.014em clamp(0.24em, 8cqw - 0.17em, 0.36em);
+    margin: 0 0 -0.014em clamp(0.24em, 7.3vw - 0.17em, 0.41em);
   }
   .hero .lead {
-    font-size: clamp(18px, min(1.65cqw, 3svh), 32px);
+    font-size: clamp(18px, min(1.5vw, 3svh), 32px);
     line-height: 1.32;
     margin-block: 0.45em 0.86em;
-    max-width: 28em;
+    max-width: min(26em, 90%);
+    text-wrap: balance;
   }
   .heroActions .btn {
-    font-size: clamp(15px, min(1.28cqw, 2.44svh), 24px);
+    font-size: clamp(15px, min(1.16vw, 2.44svh), 24px);
     padding: 1em 1.8em;
   }
   .studio {
-    width: 56%;
-    right: -2.7%;
+    /* Compensate for transparent space at the blade tips on wide screens. */
+    right: clamp(-5.5%, 32svh - 24.5%, -3.5%);
+    width: 69%;
   }
   .studioFrame {
-    height: 130%;
-    translate: 0 4.5%;
+    height: 123%;
+    translate: 0 1.5%;
+  }
+}
+@media (min-width: 1101px) and (min-height: 601px) and ((max-height: 800px) or (min-aspect-ratio: 9/5)) {
+  .heroStage {
+    padding-block: 1svh;
+  }
+  .heroMeta {
+    padding-block: 0.85svh;
+  }
+  .heroActions .btn {
+    padding-block: 0.85em;
   }
 }
 @media (min-width: 1101px) and (min-height: 601px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1252,7 +1293,7 @@ input::placeholder {
     pointer-events: auto;
   }
 }
-/* Short, wide screens have room for the film alongside a single-line title. */
+/* Short, wide screens have room for the fan alongside a single-line title. */
 @media (min-width: 520px) and (max-height: 600px) and (orientation: landscape) {
   :root {
     --nav: clamp(54px, 14svh, 68px);
@@ -1298,6 +1339,9 @@ input::placeholder {
   }
   .studioFrame {
     height: 120%;
+  }
+  .fanInteract {
+    inset-inline: 19% 5%;
   }
   .hero .lead {
     margin: 0 0 1em;

@@ -651,8 +651,9 @@ dialog::backdrop {
 }
 .studio {
   position: absolute;
-  right: -4.2%;
-  width: 59%;
+  z-index: 3;
+  right: -1%;
+  width: 67%;
   top: 0;
   bottom: 0;
   display: grid;
@@ -666,19 +667,18 @@ dialog::backdrop {
   width: 100%;
   height: 116%;
 }
-.studioFrame video {
-  mask-image:
-    linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent),
-    linear-gradient(transparent, #000 2%, #000 98%, transparent);
-  mask-composite: intersect;
-}
 .studioFrame :is(video, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 clamp(4px, 0.6vw, 12px) clamp(3px, 0.45vw, 9px) #25090738);
   transition: opacity 0.22s ease;
+}
+.studioFrame video {
+  height: 115%;
+  top: -7.5%;
 }
 .studio[data-view="3d"] video,
 .studio[data-view="video"] canvas {
@@ -686,7 +686,8 @@ dialog::backdrop {
 }
 .fanInteract {
   position: absolute;
-  inset: 3% 4%;
+  /* Only the blades cross the lettering. Keep the title hover and links live. */
+  inset: 3% 4% 3% 23%;
   z-index: 1;
   border-radius: 12px;
 }
@@ -702,12 +703,13 @@ dialog::backdrop {
 }
 @media (pointer: coarse) {
   .fanInteract {
-    inset: 10% 8%;
+    inset-block: 10%;
   }
 }
 .studio:after {
   content: "";
   position: absolute;
+  z-index: -1;
   bottom: 10%;
   width: 66%;
   height: 6%;
